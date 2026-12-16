@@ -55,7 +55,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func hintTitle(for shortcut: Shortcut) -> String {
-        "Kısayol: \(shortcut.displayString)  (basılı tut, bırakınca panoya yazar)"
+        "Kısayol: \(shortcut.displayString)  (basılı tut, bırakınca yazıya çevirir)"
     }
 
     private func buildMenu() {
