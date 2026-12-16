@@ -12,6 +12,7 @@ enum DictationState {
 @MainActor
 final class DictationController {
     private static let holdThreshold: TimeInterval = 0.35
+    private static let pasteDelay = Duration.milliseconds(60)
 
     var onStateChange: ((DictationState) -> Void)?
     var onStatusText: ((String) -> Void)?
@@ -105,8 +106,15 @@ final class DictationController {
             }
             lastText = text
             writeToPasteboard(text)
-            toast.show(title: "Kopyalandı · Cmd+V ile yapıştır", message: text)
-            onStatusText?("Panoya kopyalandı, Cmd+V yap")
+            if settings.shouldAutoPaste {
+                try? await Task.sleep(for: Self.pasteDelay)
+                PasteInjector.paste()
+                toast.show(title: "Yapıştırıldı", message: text)
+                onStatusText?("Yapıştırıldı")
+            } else {
+                toast.show(title: "Kopyalandı · Cmd+V ile yapıştır", message: text)
+                onStatusText?("Panoya kopyalandı, Cmd+V yap")
+            }
             NSSound(named: "Pop")?.play()
         } catch {
             onStatusText?("Hata: \(error.localizedDescription)")

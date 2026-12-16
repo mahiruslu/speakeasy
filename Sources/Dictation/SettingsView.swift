@@ -56,7 +56,7 @@ struct GeneralSettingsView: View {
                     Spacer()
                     Button("Değiştir…") { settings.onChangeShortcut?() }
                 }
-                Text("Basılı tut, konuş, bırak. Metin panoya kopyalanır, Cmd+V ile yapıştırırsın. Kısa dokunursan kayıt açık kalır, bir daha basınca durur.")
+                Text("Basılı tut, konuş, bırak. Metin panoya kopyalanır; Erişebilirlik izni verdiysen doğrudan yapıştırılır, vermediysen Cmd+V ile yapıştırırsın. Kısa dokunursan kayıt açık kalır, bir daha basınca durur.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }
@@ -68,6 +68,23 @@ struct GeneralSettingsView: View {
                     }
                 }
                 Text("Türkçe seçiliyken İngilizce teknik terimler de tanınır. Otomatik algılama, aynı cümlede dil karışınca şaşabilir.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+            }
+
+            Section("Yapıştırma") {
+                Toggle("Odaktaki alana doğrudan yapıştır", isOn: $settings.isAutoPasteEnabled)
+                    .disabled(!settings.isAccessibilityGranted)
+                HStack {
+                    Image(systemName: settings.isAccessibilityGranted ? "checkmark.circle.fill" : "minus.circle")
+                        .foregroundStyle(settings.isAccessibilityGranted ? .green : .secondary)
+                    Text(settings.isAccessibilityGranted ? "Erişebilirlik izni verildi" : "Erişebilirlik izni yok")
+                    Spacer()
+                    if !settings.isAccessibilityGranted {
+                        Button("İzin ver…") { settings.requestAccessibility() }
+                    }
+                }
+                Text("İsteğe bağlı. İzin vermezsen metin sadece panoya kopyalanır ve Cmd+V ile yapıştırırsın. İzin verirsen metin, imlecin olduğu yere kendiliğinden yapıştırılır (pano da güncellenir).")
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }

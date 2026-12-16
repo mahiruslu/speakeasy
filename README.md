@@ -1,39 +1,86 @@
-# Speakeasy
+<p align="center">
+  <img src="docs/icon.png" width="128" alt="Speakeasy icon">
+</p>
 
-Speak easy: a menu-bar dictation app for macOS that runs entirely on-device with [WhisperKit](https://github.com/argmaxinc/WhisperKit) (Whisper on CoreML).
+<h1 align="center">Speakeasy</h1>
 
-It needs **no Accessibility permission**: the global shortcut uses Carbon hot keys, and the result is copied to the clipboard (press Cmd+V to paste). Only microphone access is required, which makes it usable on locked-down corporate Macs. It gets by without the permissions most dictation apps demand, hence the name.
+<p align="center">
+  <b>Speak easy.</b> Menu-bar dictation for macOS that runs entirely on your Mac.<br>
+  No cloud, no account, and no Accessibility permission required.
+</p>
+
+<p align="center">
+  <img alt="macOS 14+" src="https://img.shields.io/badge/macOS-14%2B-black?logo=apple">
+  <img alt="Swift 5.10" src="https://img.shields.io/badge/Swift-5.10-F05138?logo=swift&logoColor=white">
+  <img alt="On-device" src="https://img.shields.io/badge/runs-on--device-2ea44f">
+  <img alt="MIT license" src="https://img.shields.io/badge/license-MIT-blue">
+</p>
+
+<p align="center">
+  <img src="docs/toast.png" width="480" alt="Toast showing the transcribed text">
+</p>
+
+Speakeasy listens while you hold a shortcut, transcribes with [WhisperKit](https://github.com/argmaxinc/WhisperKit) (Whisper on CoreML), and hands you the text. Audio never leaves the device.
+
+## How it works
+
+1. **Hold** the shortcut (default `⌥ Space`) and talk. Tap it instead to start, and tap again to stop.
+2. **Release.** The text is transcribed on-device and copied to the clipboard.
+3. **Paste.** Press `⌘ V`, or let Speakeasy paste for you if you've granted the optional Accessibility permission.
+
+## Two ways to use it
+
+| | Default | With Accessibility (optional) |
+| --- | --- | --- |
+| Permissions | Microphone only | Microphone + Accessibility |
+| Result | Copied to clipboard | Copied **and** pasted where your cursor is |
+| You press | `⌘ V` | Nothing |
+| Good for | Locked-down corporate Macs | Everyday use |
+
+The global shortcut uses Carbon hot keys, so it works without any special permission. Accessibility is only used to send a single `⌘ V` keystroke to the focused app. If you never grant it, nothing changes: Speakeasy keeps working as a clipboard tool.
+
+To enable direct paste, open **Ayarlar → Genel → Yapıştırma** (the UI is in Turkish) and click **İzin ver…**. The switch next to it turns direct paste on or off at any time.
 
 ## Features
 
-- Hold the shortcut to talk, or tap to start and stop (default: Option+Space, configurable)
+- Hold-to-talk or tap-to-toggle, with a configurable shortcut
 - Turkish, English, or automatic Turkish + English per recording; English technical terms inside Turkish speech are preserved
 - Model manager: download, select and delete Whisper models from the settings window
-- Toast at the bottom of the screen shows the copied text
+- Toast at the bottom of the screen shows what was transcribed
+- "Copy last text again" from the menu bar
 - Optional launch at login
 
-## Requirements
+<p align="center">
+  <img src="docs/general.png" width="46%" alt="General settings">
+  &nbsp;
+  <img src="docs/models.png" width="46%" alt="Model manager">
+</p>
 
-- macOS 14+, Apple Silicon recommended
-- Xcode command line tools (Swift 5.10+)
+## Install
 
-## Build
+Requirements: macOS 14+ (Apple Silicon recommended) and the Xcode command line tools (Swift 5.10+).
 
 ```bash
+git clone https://github.com/mahiruslu/speakeasy.git
+cd speakeasy
 ./scripts/make-app.sh --install
 ```
 
 This builds a release binary, assembles the app bundle, signs it with the first Apple Development identity found (ad-hoc otherwise) and copies it to `~/Applications`.
 
-A headless helper is available as well:
+The first launch downloads the default model (about 650 MB) from Hugging Face. After that, everything works offline.
+
+> **Note:** macOS ties the Accessibility permission to the app's code signature. With ad-hoc signing, every rebuild looks like a new app and the permission has to be granted again. A stable Apple Development identity avoids this.
+
+## Command line
+
+A headless helper is included for testing models without the app:
 
 ```bash
 swift run dictation-cli models
 swift run dictation-cli transcribe audio.wav tr-en
 ```
 
-The first launch downloads the default model (about 650 MB) from Hugging Face.
-
 ## License
 
-MIT
+[MIT](LICENSE)
