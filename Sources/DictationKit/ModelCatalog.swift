@@ -2,8 +2,8 @@ import Foundation
 
 public struct WhisperModel: Identifiable, Hashable, Sendable {
     public let variant: String
-    public let title: String
-    public let summary: String
+    public let title: LocalizedText
+    public let summary: LocalizedText
     public let sizeBytes: Int64
     public let isRecommended: Bool
 
@@ -17,64 +17,91 @@ public enum ModelCatalog {
     public static let models: [WhisperModel] = [
         WhisperModel(
             variant: "large-v3-v20240930_turbo_632MB",
-            title: "Large v3 Turbo (sıkıştırılmış)",
-            summary: "Önerilen. Hızlı ve yüksek doğruluk, Türkçe cümlede İngilizce terimleri de iyi yakalar.",
+            title: LocalizedText(tr: "Large v3 Turbo (sıkıştırılmış)", en: "Large v3 Turbo (compressed)"),
+            summary: LocalizedText(
+                tr: "Önerilen. Hızlı ve yüksek doğruluk, Türkçe cümlede İngilizce terimleri de iyi yakalar.",
+                en: "Recommended. Fast and highly accurate, and it also catches English terms inside Turkish sentences."
+            ),
             sizeBytes: 645_668_913,
             isRecommended: true
         ),
         WhisperModel(
             variant: "large-v3-v20240930_turbo",
-            title: "Large v3 Turbo (tam)",
-            summary: "Sıkıştırılmamış sürüm. Daha fazla yer kaplar, doğruluk biraz daha yüksek olabilir.",
+            title: LocalizedText(tr: "Large v3 Turbo (tam)", en: "Large v3 Turbo (full)"),
+            summary: LocalizedText(
+                tr: "Sıkıştırılmamış sürüm. Daha fazla yer kaplar, doğruluk biraz daha yüksek olabilir.",
+                en: "Uncompressed version. Takes more space, accuracy may be slightly higher."
+            ),
             sizeBytes: 1_638_464_446,
             isRecommended: false
         ),
         WhisperModel(
             variant: "large-v3-v20240930_626MB",
-            title: "Large v3 (sıkıştırılmış)",
-            summary: "Turbo'dan yavaş, genellikle daha doğru. Uzun ve zor cümleler için.",
+            title: LocalizedText(tr: "Large v3 (sıkıştırılmış)", en: "Large v3 (compressed)"),
+            summary: LocalizedText(
+                tr: "Turbo'dan yavaş, genellikle daha doğru. Uzun ve zor cümleler için.",
+                en: "Slower than Turbo, usually more accurate. For long and difficult sentences."
+            ),
             sizeBytes: 626_718_238,
             isRecommended: false
         ),
         WhisperModel(
             variant: "large-v3-v20240930",
-            title: "Large v3 (tam)",
-            summary: "En yüksek doğruluk hedefi, en yavaşı. Güçlü Mac ve bol disk için.",
+            title: LocalizedText(tr: "Large v3 (tam)", en: "Large v3 (full)"),
+            summary: LocalizedText(
+                tr: "En yüksek doğruluk hedefi, en yavaşı. Güçlü Mac ve bol disk için.",
+                en: "Aims for the highest accuracy, and is the slowest. For powerful Macs with plenty of disk space."
+            ),
             sizeBytes: 1_619_531_263,
             isRecommended: false
         ),
         WhisperModel(
             variant: "medium",
-            title: "Medium",
-            summary: "Orta sınıf. Large modellerden hızlı, ama Türkçede genelde onlardan geride.",
+            title: LocalizedText(tr: "Medium", en: "Medium"),
+            summary: LocalizedText(
+                tr: "Orta sınıf. Large modellerden hızlı, ama Türkçede genelde onlardan geride.",
+                en: "Mid-range. Faster than the Large models, but usually behind them in Turkish."
+            ),
             sizeBytes: 1_529_654_233,
             isRecommended: false
         ),
         WhisperModel(
             variant: "small",
-            title: "Small",
-            summary: "Hafif ve hızlı. Basit, net konuşma için yeterli olabilir.",
+            title: LocalizedText(tr: "Small", en: "Small"),
+            summary: LocalizedText(
+                tr: "Hafif ve hızlı. Basit, net konuşma için yeterli olabilir.",
+                en: "Light and fast. May be enough for simple, clear speech."
+            ),
             sizeBytes: 486_487_465,
             isRecommended: false
         ),
         WhisperModel(
             variant: "small_216MB",
-            title: "Small (sıkıştırılmış)",
-            summary: "Small'un küçültülmüş hali. Düşük disk ve bellek için.",
+            title: LocalizedText(tr: "Small (sıkıştırılmış)", en: "Small (compressed)"),
+            summary: LocalizedText(
+                tr: "Small'un küçültülmüş hali. Düşük disk ve bellek için.",
+                en: "A shrunk version of Small. For low disk and memory use."
+            ),
             sizeBytes: 217_350_763,
             isRecommended: false
         ),
         WhisperModel(
             variant: "base",
-            title: "Base",
-            summary: "Çok hızlı, Türkçede doğruluğu düşük. Deneme amaçlı.",
+            title: LocalizedText(tr: "Base", en: "Base"),
+            summary: LocalizedText(
+                tr: "Çok hızlı, Türkçede doğruluğu düşük. Deneme amaçlı.",
+                en: "Very fast, low accuracy in Turkish. For experiments only."
+            ),
             sizeBytes: 146_719_453,
             isRecommended: false
         ),
         WhisperModel(
             variant: "tiny",
-            title: "Tiny",
-            summary: "En küçük ve en hızlı, Türkçe için yetersiz. Sadece deneme amaçlı.",
+            title: LocalizedText(tr: "Tiny", en: "Tiny"),
+            summary: LocalizedText(
+                tr: "En küçük ve en hızlı, Türkçe için yetersiz. Sadece deneme amaçlı.",
+                en: "Smallest and fastest, not good enough for Turkish. For experiments only."
+            ),
             sizeBytes: 76_635_397,
             isRecommended: false
         )

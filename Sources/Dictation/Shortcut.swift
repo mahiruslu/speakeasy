@@ -52,10 +52,10 @@ extension Shortcut {
     var validationMessage: String? {
         let hasStrongModifier = modifiers & (controlKey | optionKey | cmdKey) != 0
         guard hasStrongModifier || isFunctionKey else {
-            return "En az bir ⌃ ⌥ ⌘ tuşu ile birlikte bas (veya F tuşu kullan)"
+            return L10n.shortcutNeedsModifier
         }
         let isReserved = Self.reservedByMacOS.contains { $0.keyCode == keyCode && $0.modifiers == modifiers }
-        guard !isReserved else { return "\(displayString) macOS tarafından kullanılıyor, başka bir tuş dene" }
+        guard !isReserved else { return L10n.shortcutReserved(displayString) }
         return nil
     }
 }

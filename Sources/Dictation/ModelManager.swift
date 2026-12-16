@@ -47,7 +47,7 @@ final class ModelManager: ObservableObject {
     var isBusyLoading: Bool { loadingVariant != nil }
 
     var activeModelTitle: String {
-        ModelCatalog.model(for: activeVariant)?.title ?? activeVariant
+        ModelCatalog.model(for: activeVariant)?.title.text ?? activeVariant
     }
 
     func rowState(for model: WhisperModel) -> ModelRowState {
@@ -84,10 +84,10 @@ final class ModelManager: ObservableObject {
     func ensureActiveModelReady() async {
         guard let model = ModelCatalog.model(for: activeVariant) else { return }
         if !ModelStore.isInstalled(model) {
-            onStatusText?("Model indiriliyor")
+            onStatusText?(L10n.modelDownloading)
             await download(model).value
             guard ModelStore.isInstalled(model) else {
-                onStatusText?("Model indirilemedi")
+                onStatusText?(L10n.modelDownloadFailed)
                 return
             }
         }
@@ -146,23 +146,23 @@ final class ModelManager: ObservableObject {
         guard case .downloading = downloads[variant] else { return }
         downloads[variant] = .downloading(fraction)
         guard !isTranscriberReady, variant == activeVariant else { return }
-        onStatusText?(String(format: "Model indiriliyor %%%.0f", fraction * Self.percentScale))
+        onStatusText?(L10n.modelDownloading(percent: fraction * Self.percentScale))
     }
 
     private func load(_ model: WhisperModel) async {
         loadingVariant = model.variant
         loadFailures[model.variant] = nil
-        onStatusText?("Model hazırlanıyor (ilk açılış birkaç dakika sürebilir)")
+        onStatusText?(L10n.modelPreparing)
         do {
             try await transcriber.load(model: model)
             activeVariant = model.variant
             UserDefaults.standard.set(model.variant, forKey: Self.activeDefaultsKey)
             isTranscriberReady = true
-            onStatusText?("Hazır")
+            onStatusText?(L10n.ready)
             onReady?()
         } catch {
             loadFailures[model.variant] = error.localizedDescription
-            onStatusText?("Model yüklenemedi: \(error.localizedDescription)")
+            onStatusText?(L10n.modelLoadFailed(error.localizedDescription))
         }
         loadingVariant = nil
     }
@@ -171,7 +171,7 @@ final class ModelManager: ObservableObject {
         let manager = ModelManager()
         manager.installedVariants = ["large-v3-v20240930_turbo_632MB", "small_216MB"]
         manager.partialVariants = ["base"]
-        manager.downloads = ["medium": .downloading(0.42), "tiny": .failed("İnternet bağlantısı yok")]
+        manager.downloads = ["medium": .downloading(0.42), "tiny": .failed(L10n.noInternet)]
         manager.activeVariant = "large-v3-v20240930_turbo_632MB"
         manager.isTranscriberReady = true
         manager.diskUsageBytes = 863_000_000

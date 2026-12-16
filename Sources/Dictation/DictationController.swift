@@ -38,7 +38,7 @@ final class DictationController {
     func start() async {
         guard await AudioRecorder.requestMicrophoneAccess() else {
             state = .microphoneDenied
-            onStatusText?("Mikrofon izni yok")
+            onStatusText?(L10n.microphoneDenied)
             return
         }
         await modelManager.ensureActiveModelReady()
@@ -48,7 +48,7 @@ final class DictationController {
         switch state {
         case .idle: beginRecording()
         case .recording: finishRecording()
-        case .loading: onStatusText?("Model henüz hazır değil")
+        case .loading: onStatusText?(L10n.modelNotReady)
         case .transcribing, .microphoneDenied: break
         }
     }
@@ -63,7 +63,7 @@ final class DictationController {
     func copyLastTextToPasteboard() {
         guard !lastText.isEmpty else { return }
         writeToPasteboard(lastText)
-        toast.show(title: "Tekrar kopyalandı", message: lastText)
+        toast.show(title: L10n.toastCopiedAgain, message: lastText)
     }
 
     private func handleModelReady() {
@@ -75,13 +75,13 @@ final class DictationController {
         do {
             try recorder.start()
         } catch {
-            onStatusText?("Kayıt başlatılamadı: \(error.localizedDescription)")
+            onStatusText?(L10n.recordingFailed(error.localizedDescription))
             NSSound(named: "Basso")?.play()
             return
         }
         pressDate = Date()
         state = .recording
-        onStatusText?("Dinleniyor")
+        onStatusText?(L10n.listening)
         NSSound(named: "Tink")?.play()
     }
 
@@ -89,7 +89,7 @@ final class DictationController {
         let samples = recorder.stop()
         pressDate = nil
         state = .transcribing
-        onStatusText?("Yazıya çevriliyor")
+        onStatusText?(L10n.transcribing)
         let selectedLanguage = settings.language
         Task {
             await transcribe(samples: samples, language: selectedLanguage)
@@ -100,7 +100,7 @@ final class DictationController {
         do {
             let text = try await modelManager.transcriber.transcribe(samples: samples, language: language)
             guard !text.isEmpty else {
-                onStatusText?("Ses algılanmadı")
+                onStatusText?(L10n.noSpeech)
                 state = .idle
                 return
             }
@@ -109,15 +109,15 @@ final class DictationController {
             if settings.shouldAutoPaste {
                 try? await Task.sleep(for: Self.pasteDelay)
                 PasteInjector.paste()
-                toast.show(title: "Yapıştırıldı", message: text)
-                onStatusText?("Yapıştırıldı")
+                toast.show(title: L10n.toastPasted, message: text)
+                onStatusText?(L10n.pasted)
             } else {
-                toast.show(title: "Kopyalandı · Cmd+V ile yapıştır", message: text)
-                onStatusText?("Panoya kopyalandı, Cmd+V yap")
+                toast.show(title: L10n.toastCopied, message: text)
+                onStatusText?(L10n.copiedPressPaste)
             }
             NSSound(named: "Pop")?.play()
         } catch {
-            onStatusText?("Hata: \(error.localizedDescription)")
+            onStatusText?(L10n.error(error.localizedDescription))
             NSSound(named: "Basso")?.play()
         }
         state = .idle

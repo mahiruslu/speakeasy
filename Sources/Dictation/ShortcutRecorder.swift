@@ -54,10 +54,10 @@ final class ShortcutRecorder: NSObject, NSWindowDelegate {
     }
 
     private func showPanel(current: Shortcut) {
-        let title = NSTextField(labelWithString: "Yeni kısayola bas")
+        let title = NSTextField(labelWithString: L10n.recorderTitle)
         title.font = .boldSystemFont(ofSize: Self.titleFontSize)
 
-        let hint = NSTextField(labelWithString: "Şu anki: \(current.displayString)   ·   Esc: vazgeç")
+        let hint = NSTextField(labelWithString: L10n.recorderHint(current.displayString))
         hint.font = .systemFont(ofSize: Self.hintFontSize)
         hint.textColor = .secondaryLabelColor
 
@@ -77,7 +77,7 @@ final class ShortcutRecorder: NSObject, NSWindowDelegate {
             backing: .buffered,
             defer: false
         )
-        newPanel.title = "Kısayolu değiştir"
+        newPanel.title = L10n.recorderWindowTitle
         newPanel.contentView = stack
         newPanel.level = .floating
         newPanel.isReleasedWhenClosed = false

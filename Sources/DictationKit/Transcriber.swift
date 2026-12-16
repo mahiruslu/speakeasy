@@ -6,7 +6,7 @@ public enum TranscriberError: Error, LocalizedError {
 
     public var errorDescription: String? {
         switch self {
-        case .notLoaded: return "Model henüz yüklenmedi"
+        case .notLoaded: return AppLanguage.pick("Model henüz yüklenmedi", "Model is not loaded yet")
         }
     }
 }

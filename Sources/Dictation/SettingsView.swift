@@ -31,12 +31,13 @@ struct SettingsView: View {
     var body: some View {
         TabView(selection: $tab) {
             GeneralSettingsView(settings: settings)
-                .tabItem { Label("Genel", systemImage: "gearshape") }
+                .tabItem { Label(L10n.tabGeneral, systemImage: "gearshape") }
                 .tag(SettingsTab.general)
             ModelsSettingsView(modelManager: modelManager)
-                .tabItem { Label("Modeller", systemImage: "cpu") }
+                .tabItem { Label(L10n.tabModels, systemImage: "cpu") }
                 .tag(SettingsTab.models)
         }
+        .id(settings.interfaceLanguage)
         .frame(width: SettingsMetrics.windowWidth, height: SettingsMetrics.windowHeight)
     }
 }
@@ -46,7 +47,7 @@ struct GeneralSettingsView: View {
 
     var body: some View {
         Form {
-            Section("Kısayol") {
+            Section(L10n.sectionShortcut) {
                 HStack {
                     Text(settings.shortcutText)
                         .font(.system(.title3, design: .rounded).weight(.semibold))
@@ -54,43 +55,57 @@ struct GeneralSettingsView: View {
                         .padding(.vertical, SettingsMetrics.shortcutVerticalPadding)
                         .background(RoundedRectangle(cornerRadius: SettingsMetrics.cornerRadius).fill(.quaternary))
                     Spacer()
-                    Button("Değiştir…") { settings.onChangeShortcut?() }
+                    Button(L10n.change) { settings.onChangeShortcut?() }
                 }
-                Text("Basılı tut, konuş, bırak. Metin panoya kopyalanır; Erişebilirlik izni verdiysen doğrudan yapıştırılır, vermediysen Cmd+V ile yapıştırırsın. Kısa dokunursan kayıt açık kalır, bir daha basınca durur.")
+                Text(L10n.shortcutHelp)
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }
 
-            Section("Dil") {
-                Picker("Konuşma dili", selection: $settings.language) {
+            Section(L10n.sectionSpeechLanguage) {
+                Picker(L10n.speechLanguagePicker, selection: $settings.language) {
                     ForEach(DictationLanguage.allCases, id: \.self) { language in
                         Text(language.menuTitle).tag(language)
                     }
                 }
-                Text("Türkçe seçiliyken İngilizce teknik terimler de tanınır. Otomatik algılama, aynı cümlede dil karışınca şaşabilir.")
+                Text(L10n.speechLanguageHelp)
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }
 
-            Section("Yapıştırma") {
-                Toggle("Odaktaki alana doğrudan yapıştır", isOn: $settings.isAutoPasteEnabled)
+            Section(L10n.sectionAppearance) {
+                Picker(L10n.interfaceLanguagePicker, selection: $settings.interfaceLanguage) {
+                    ForEach(AppLanguage.allCases, id: \.self) { language in
+                        Text(language.displayName).tag(language)
+                    }
+                }
+                Picker(L10n.themePicker, selection: $settings.appearance) {
+                    ForEach(AppearanceMode.allCases, id: \.self) { mode in
+                        Label(mode.title, systemImage: mode.symbolName).tag(mode)
+                    }
+                }
+                .pickerStyle(.segmented)
+            }
+
+            Section(L10n.sectionPaste) {
+                Toggle(L10n.autoPasteToggle, isOn: $settings.isAutoPasteEnabled)
                     .disabled(!settings.isAccessibilityGranted)
                 HStack {
                     Image(systemName: settings.isAccessibilityGranted ? "checkmark.circle.fill" : "minus.circle")
                         .foregroundStyle(settings.isAccessibilityGranted ? .green : .secondary)
-                    Text(settings.isAccessibilityGranted ? "Erişebilirlik izni verildi" : "Erişebilirlik izni yok")
+                    Text(settings.isAccessibilityGranted ? L10n.accessibilityGranted : L10n.accessibilityMissing)
                     Spacer()
                     if !settings.isAccessibilityGranted {
-                        Button("İzin ver…") { settings.requestAccessibility() }
+                        Button(L10n.grantPermission) { settings.requestAccessibility() }
                     }
                 }
-                Text("İsteğe bağlı. İzin vermezsen metin sadece panoya kopyalanır ve Cmd+V ile yapıştırırsın. İzin verirsen metin, imlecin olduğu yere kendiliğinden yapıştırılır (pano da güncellenir).")
+                Text(L10n.pasteHelp)
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }
 
-            Section("Başlatma") {
-                Toggle("Oturum açınca otomatik başlat", isOn: Binding(
+            Section(L10n.sectionLaunch) {
+                Toggle(L10n.launchAtLogin, isOn: Binding(
                     get: { settings.isLaunchAtLoginEnabled },
                     set: { settings.setLaunchAtLogin($0) }
                 ))
@@ -122,14 +137,14 @@ struct ModelsSettingsView: View {
     private var header: some View {
         HStack {
             VStack(alignment: .leading, spacing: 3) {
-                Text("Aktif model: \(modelManager.activeModelTitle)")
+                Text(L10n.activeModel(modelManager.activeModelTitle))
                     .font(.headline)
-                Text("Diskte toplam \(ByteFormat.string(modelManager.diskUsageBytes)) · Modeller cihazda çalışır, ses dışarı gönderilmez.")
+                Text(L10n.diskUsage(ByteFormat.string(modelManager.diskUsageBytes)))
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }
             Spacer()
-            Button("Klasörü aç") { ModelFolder.reveal() }
+            Button(L10n.openFolder) { ModelFolder.reveal() }
         }
         .padding(SettingsMetrics.headerPadding)
     }

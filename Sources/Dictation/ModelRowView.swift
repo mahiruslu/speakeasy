@@ -11,7 +11,7 @@ struct ModelRowView: View {
         HStack(spacing: SettingsMetrics.rowSpacing) {
             VStack(alignment: .leading, spacing: 3) {
                 titleLine
-                Text(model.summary)
+                Text(model.summary.text)
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -27,9 +27,9 @@ struct ModelRowView: View {
 
     private var titleLine: some View {
         HStack(spacing: 6) {
-            Text(model.title).font(.headline)
+            Text(model.title.text).font(.headline)
             if model.isRecommended {
-                Badge(text: "Önerilen", color: .blue)
+                Badge(text: L10n.recommended, color: .blue)
             }
         }
     }
@@ -38,36 +38,36 @@ struct ModelRowView: View {
     private var trailing: some View {
         switch manager.rowState(for: model) {
         case .active:
-            Label("Aktif", systemImage: "checkmark.circle.fill")
+            Label(L10n.active, systemImage: "checkmark.circle.fill")
                 .foregroundStyle(.green)
         case .loading:
             HStack(spacing: 6) {
                 ProgressView().controlSize(.small)
-                Text("Hazırlanıyor…").foregroundStyle(.secondary)
+                Text(L10n.preparing).foregroundStyle(.secondary)
             }
         case .downloading(let progress):
             HStack(spacing: 8) {
                 ProgressView(value: progress).frame(width: SettingsMetrics.progressWidth)
                 Text(percentText(progress)).monospacedDigit().foregroundStyle(.secondary)
-                Button("İptal") { manager.cancelDownload(model) }
+                Button(L10n.cancel) { manager.cancelDownload(model) }
             }
         case .downloadFailed(let message):
-            failureView(message: message, retryTitle: "Tekrar dene") { manager.download(model) }
+            failureView(message: message, retryTitle: L10n.retry) { manager.download(model) }
         case .loadFailed(let message):
-            failureView(message: message, retryTitle: "Tekrar dene") { Task { await manager.activate(model) } }
+            failureView(message: message, retryTitle: L10n.retry) { Task { await manager.activate(model) } }
         case .installed:
             HStack(spacing: 8) {
-                Button("Kullan") { Task { await manager.activate(model) } }
+                Button(L10n.use) { Task { await manager.activate(model) } }
                     .disabled(manager.isBusyLoading)
                 deleteButton
             }
         case .partial:
             HStack(spacing: 8) {
-                Button("Devam et") { manager.download(model) }
+                Button(L10n.resume) { manager.download(model) }
                 deleteButton
             }
         case .notInstalled:
-            Button("İndir") { manager.download(model) }
+            Button(L10n.download) { manager.download(model) }
         }
     }
 
@@ -75,7 +75,7 @@ struct ModelRowView: View {
         Button(role: .destructive) { manager.delete(model) } label: {
             Image(systemName: "trash")
         }
-        .help("Modeli diskten sil")
+        .help(L10n.deleteModelHelp)
     }
 
     private func failureView(message: String, retryTitle: String, retry: @escaping () -> Void) -> some View {
@@ -91,7 +91,7 @@ struct ModelRowView: View {
     }
 
     private func percentText(_ fraction: Double) -> String {
-        String(format: "%%%.0f", fraction * Self.percentScale)
+        L10n.percent(fraction * Self.percentScale)
     }
 }
 

@@ -10,12 +10,13 @@ enum SettingsSnapshot {
         _ = NSApplication.shared
         try? FileManager.default.createDirectory(atPath: directory, withIntermediateDirectories: true)
         let settings = SettingsStore(shortcut: .standard)
+        settings.applyAppearance()
         let manager = ModelManager.preview()
         let general = GeneralSettingsView(settings: settings)
         write(view: general, height: SettingsMetrics.windowHeight, to: "\(directory)/general.png")
         let models = ModelsSettingsView(modelManager: manager)
         write(view: models, height: tallHeight, to: "\(directory)/models.png")
-        let toast = ToastView(title: "Kopyalandı · Cmd+V ile yapıştır", message: "Çıkacağımız zaman deploy yapmamız lazım. Önce pull request'i merge edelim, sonra Jira ticket'ını güncelleriz.")
+        let toast = ToastView(title: L10n.toastCopied, message: "Çıkacağımız zaman deploy yapmamız lazım. Önce pull request'i merge edelim, sonra Jira ticket'ını güncelleriz.")
         write(view: toast.padding(24), width: ToastMetrics.width + 48, height: 140, to: "\(directory)/toast.png")
     }
 

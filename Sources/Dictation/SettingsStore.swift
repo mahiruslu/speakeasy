@@ -7,12 +7,22 @@ import ServiceManagement
 final class SettingsStore: ObservableObject {
     private static let languageDefaultsKey = "dictation.language"
     private static let autoPasteDefaultsKey = "dictation.autoPaste"
+    private static let appearanceDefaultsKey = "dictation.appearance"
 
     @Published var language: DictationLanguage {
         didSet { UserDefaults.standard.set(language.rawValue, forKey: Self.languageDefaultsKey) }
     }
     @Published var isAutoPasteEnabled: Bool {
         didSet { UserDefaults.standard.set(isAutoPasteEnabled, forKey: Self.autoPasteDefaultsKey) }
+    }
+    @Published var interfaceLanguage: AppLanguage {
+        didSet { AppLanguage.current = interfaceLanguage }
+    }
+    @Published var appearance: AppearanceMode {
+        didSet {
+            UserDefaults.standard.set(appearance.rawValue, forKey: Self.appearanceDefaultsKey)
+            applyAppearance()
+        }
     }
     @Published private(set) var isAccessibilityGranted = AccessibilityPermission.isGranted
     @Published private(set) var shortcutText: String
@@ -28,6 +38,8 @@ final class SettingsStore: ObservableObject {
     init(shortcut: Shortcut) {
         let stored = UserDefaults.standard.string(forKey: Self.languageDefaultsKey) ?? ""
         language = DictationLanguage(rawValue: stored) ?? .turkishEnglish
+        interfaceLanguage = AppLanguage.current
+        appearance = AppearanceMode(rawValue: UserDefaults.standard.string(forKey: Self.appearanceDefaultsKey) ?? "") ?? .system
         shortcutText = shortcut.displayString
         isLaunchAtLoginEnabled = SMAppService.mainApp.status == .enabled
         isAutoPasteEnabled = UserDefaults.standard.object(forKey: Self.autoPasteDefaultsKey) as? Bool ?? true
@@ -36,6 +48,10 @@ final class SettingsStore: ObservableObject {
         ) { [weak self] _ in
             MainActor.assumeIsolated { self?.refreshAccessibilityStatus() }
         }
+    }
+
+    func applyAppearance() {
+        NSApplication.shared.appearance = appearance.nsAppearance
     }
 
     func refreshAccessibilityStatus() {

@@ -8,10 +8,10 @@ public enum DictationLanguage: String, CaseIterable, Sendable {
 
     public var menuTitle: String {
         switch self {
-        case .turkishEnglish: return "Türkçe + English (otomatik)"
-        case .turkish: return "Türkçe (İngilizce terimlerle)"
+        case .turkishEnglish: return AppLanguage.pick("Türkçe + English (otomatik)", "Turkish + English (automatic)")
+        case .turkish: return AppLanguage.pick("Türkçe (İngilizce terimlerle)", "Turkish (with English terms)")
         case .english: return "English"
-        case .auto: return "Otomatik algıla"
+        case .auto: return AppLanguage.pick("Otomatik algıla", "Auto-detect")
         }
     }
 

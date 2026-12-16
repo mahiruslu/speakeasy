@@ -13,11 +13,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let hotKey = HotKey()
     private let recorder = ShortcutRecorder()
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-    private let statusLine = NSMenuItem(title: "Başlatılıyor", action: nil, keyEquivalent: "")
+    private let statusLine = NSMenuItem(title: L10n.starting, action: nil, keyEquivalent: "")
     private let shortcutHint = NSMenuItem(title: "", action: nil, keyEquivalent: "")
-    private let languageMenu = NSMenu()
+    private let menu = NSMenu()
+    private var languageMenu = NSMenu()
     private var shortcut = ShortcutStore.load()
     private var languageObserver: AnyCancellable?
+    private var interfaceLanguageObserver: AnyCancellable?
 
     override init() {
         settings = SettingsStore(shortcut: ShortcutStore.load())
@@ -27,6 +29,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        settings.applyAppearance()
         buildMenu()
         updateIcon(for: .loading)
         controller.onStateChange = { [weak self] state in self?.updateIcon(for: state) }
@@ -34,6 +37,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         settings.onChangeShortcut = { [weak self] in self?.handleChangeShortcut() }
         languageObserver = settings.$language.sink { [weak self] _ in
             DispatchQueue.main.async { self?.rebuildLanguageMenu() }
+        }
+        interfaceLanguageObserver = settings.$interfaceLanguage.dropFirst().sink { [weak self] _ in
+            DispatchQueue.main.async { self?.buildMenu() }
         }
         hotKey.onPress = { [weak self] in self?.controller.hotKeyPressed() }
         hotKey.onRelease = { [weak self] in self?.controller.hotKeyReleased() }
@@ -45,7 +51,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func activate(_ newShortcut: Shortcut) -> Bool {
         let isRegistered = hotKey.register(keyCode: newShortcut.keyCode, modifiers: newShortcut.modifiers)
         guard isRegistered else {
-            statusLine.title = "\(newShortcut.displayString) kaydedilemedi, başka bir uygulama kullanıyor olabilir"
+            statusLine.title = L10n.shortcutRegistrationFailed(newShortcut.displayString)
             return false
         }
         shortcut = newShortcut
@@ -55,11 +61,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func hintTitle(for shortcut: Shortcut) -> String {
-        "Kısayol: \(shortcut.displayString)  (basılı tut, bırakınca yazıya çevirir)"
+        L10n.shortcutHint(shortcut.displayString)
     }
 
     private func buildMenu() {
-        let menu = NSMenu()
+        menu.removeAllItems()
+        languageMenu = NSMenu()
         statusLine.isEnabled = false
         menu.addItem(statusLine)
         menu.addItem(.separator())
@@ -68,27 +75,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         shortcutHint.title = hintTitle(for: shortcut)
         menu.addItem(shortcutHint)
 
-        let languageItem = NSMenuItem(title: "Dil", action: nil, keyEquivalent: "")
+        let languageItem = NSMenuItem(title: L10n.menuLanguage, action: nil, keyEquivalent: "")
         languageItem.submenu = languageMenu
         menu.addItem(languageItem)
         rebuildLanguageMenu()
 
-        let copyItem = NSMenuItem(title: "Son metni tekrar kopyala", action: #selector(handleCopyLast), keyEquivalent: "")
+        let copyItem = NSMenuItem(title: L10n.menuCopyLast, action: #selector(handleCopyLast), keyEquivalent: "")
         copyItem.target = self
         menu.addItem(copyItem)
 
         menu.addItem(.separator())
 
-        let settingsItem = NSMenuItem(title: "Ayarlar…", action: #selector(handleOpenSettings), keyEquivalent: ",")
+        let settingsItem = NSMenuItem(title: L10n.menuSettings, action: #selector(handleOpenSettings), keyEquivalent: ",")
         settingsItem.target = self
         menu.addItem(settingsItem)
 
-        let microphoneItem = NSMenuItem(title: "Mikrofon izin ayarları", action: #selector(handleOpenMicrophoneSettings), keyEquivalent: "")
+        let microphoneItem = NSMenuItem(title: L10n.menuMicrophone, action: #selector(handleOpenMicrophoneSettings), keyEquivalent: "")
         microphoneItem.target = self
         menu.addItem(microphoneItem)
 
         menu.addItem(.separator())
-        let quitItem = NSMenuItem(title: "Çıkış", action: #selector(handleQuit), keyEquivalent: "q")
+        let quitItem = NSMenuItem(title: L10n.menuQuit, action: #selector(handleQuit), keyEquivalent: "q")
         quitItem.target = self
         menu.addItem(quitItem)
 
@@ -124,7 +131,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 return
             }
             ShortcutStore.save(result)
-            statusLine.title = "Kısayol \(result.displayString) olarak ayarlandı"
+            statusLine.title = L10n.shortcutSet(result.displayString)
         }
     }
 
