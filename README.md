@@ -97,6 +97,28 @@ The first launch downloads the default model (about 650 MB) from Hugging Face. A
 
 > **Note:** macOS ties the Accessibility permission to the app's code signature. With ad-hoc signing, every rebuild looks like a new app and the permission has to be granted again. A stable Apple Development identity avoids this.
 
+## Releasing (maintainers)
+
+Pushing a `v*` tag makes GitHub Actions build, sign and notarize the app, publish `Speakeasy.zip` + `Speakeasy.zip.sha256` to a GitHub release and update the Homebrew cask. Tags containing `-` (e.g. `v0.2.0-beta.1`) become prereleases and are not added to Homebrew.
+
+```bash
+git tag v0.2.0 && git push origin v0.2.0
+```
+
+For a local build, run `NOTARY_PROFILE=<notarytool profile> ./scripts/release.sh`.
+
+Required repository secrets:
+
+| Secret | Contents |
+|---|---|
+| `DEVELOPER_ID_P12` | "Developer ID Application" certificate + private key, `.p12`, `base64` |
+| `DEVELOPER_ID_P12_PASSWORD` | `.p12` password |
+| `DEVELOPER_ID_NAME` | `Developer ID Application: Full Name (TEAMID)` |
+| `NOTARY_KEY_ID` | App Store Connect API key ID |
+| `NOTARY_ISSUER_ID` | App Store Connect issuer ID |
+| `NOTARY_KEY_P8` | `AuthKey_XXXX.p8` file, `base64` |
+| `HOMEBREW_TAP_DEPLOY_KEY` | private SSH deploy key with write access to `mahiruslu/homebrew-tap` |
+
 ## Command line
 
 A headless helper is included for testing models without the app:
