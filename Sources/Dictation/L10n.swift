@@ -47,6 +47,7 @@ enum L10n {
 
     // MARK: Toast
     static var toastCopiedAgain: String { t("Tekrar kopyalandı", "Copied again") }
+    static var toastClose: String { t("Kapat", "Close") }
     static var toastPasted: String { t("Yapıştırıldı", "Pasted") }
     static var toastCopied: String { t("Kopyalandı · Cmd+V ile yapıştır", "Copied · paste with Cmd+V") }
 

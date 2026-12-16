@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/toast.png" width="480" alt="Toast showing the transcribed text">
+  <img src="docs/toast.png" width="480" alt="Translucent toast showing the transcribed text">
 </p>
 
 Speakeasy listens while you hold a shortcut, transcribes with [WhisperKit](https://github.com/argmaxinc/WhisperKit) (Whisper on CoreML), and hands you the text. Audio never leaves the device.
@@ -46,7 +46,7 @@ To enable direct paste, open **Settings → General → Permissions** (**Ayarlar
 - Hold-to-talk or tap-to-toggle, with a configurable shortcut
 - Turkish, English, or automatic Turkish + English per recording; English technical terms inside Turkish speech are preserved
 - Model manager: download, select and delete Whisper models from the settings window
-- Toast at the bottom of the screen shows what was transcribed
+- A translucent toast at the bottom of the screen shows what was transcribed; dismiss it early with the ✕ button
 - "Copy last text again" from the menu bar
 - Optional launch at login
 - Optional menu bar icon: hide it from **Settings → General → App** (**Ayarlar → Genel → Uygulama**); reopen Speakeasy from Finder or Spotlight to get back to the settings
