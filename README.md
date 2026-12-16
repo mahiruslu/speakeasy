@@ -67,7 +67,21 @@ To enable direct paste, open **Settings → General → Permissions** (**Ayarlar
 
 ## Install
 
-Requirements: macOS 14+ (Apple Silicon recommended) and the Xcode command line tools (Swift 5.10+).
+Requirements: macOS 14+ (Apple Silicon recommended).
+
+### Homebrew
+
+```bash
+brew tap mahiruslu/tap
+brew trust mahiruslu/tap
+brew install --cask speakeasy
+```
+
+The release is signed with a Developer ID and notarized by Apple. Homebrew asks you to trust a third-party tap once; `brew trust` does that. To update, run `brew upgrade --cask speakeasy`.
+
+### From source
+
+Also needs the Xcode command line tools (Swift 5.10+).
 
 ```bash
 git clone https://github.com/mahiruslu/speakeasy.git
@@ -77,7 +91,7 @@ cd speakeasy
 
 This builds a release binary, assembles the app bundle, signs it with the first Apple Development identity found (ad-hoc otherwise) and copies it to `~/Applications`.
 
-To update later, `git pull` and run the same script again; it replaces the installed app (quit Speakeasy first if it is running).
+To update a source install, `git pull` and run the same script again; it replaces the installed app (quit Speakeasy first if it is running).
 
 The first launch downloads the default model (about 650 MB) from Hugging Face. After that, everything works offline.
 
