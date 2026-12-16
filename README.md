@@ -50,13 +50,19 @@ To enable direct paste, open **Settings → General → Permissions** (**Ayarlar
 - "Copy last text again" from the menu bar
 - Optional launch at login
 - Optional menu bar icon: hide it from **Settings → General → App** (**Ayarlar → Genel → Uygulama**); reopen Speakeasy from Finder or Spotlight to get back to the settings
-- Interface in Turkish or English (switches instantly, defaults to your system language)
-- Light, dark or system appearance
+- Interface in Turkish or English, switched instantly in **Settings → General → Appearance** (defaults to your system language)
+- Light, dark or follow-the-system theme from the same place
 
 <p align="center">
-  <img src="docs/general.png" width="46%" alt="General settings">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/general-dark.png">
+    <img src="docs/general.png" width="46%" alt="General settings">
+  </picture>
   &nbsp;
-  <img src="docs/models.png" width="46%" alt="Model manager">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/models-dark.png">
+    <img src="docs/models.png" width="46%" alt="Model manager">
+  </picture>
 </p>
 
 ## Install
@@ -70,6 +76,8 @@ cd speakeasy
 ```
 
 This builds a release binary, assembles the app bundle, signs it with the first Apple Development identity found (ad-hoc otherwise) and copies it to `~/Applications`.
+
+To update later, `git pull` and run the same script again; it replaces the installed app (quit Speakeasy first if it is running).
 
 The first launch downloads the default model (about 650 MB) from Hugging Face. After that, everything works offline.
 
