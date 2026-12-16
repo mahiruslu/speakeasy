@@ -4,8 +4,6 @@ import DictationKit
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
-    private static let microphoneSettingsURL = "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone"
-
     private let settings: SettingsStore
     private let modelManager = ModelManager()
     private let controller: DictationController
@@ -18,6 +16,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let languageMenu = NSMenu()
     private var shortcut = ShortcutStore.load()
     private var languageObserver: AnyCancellable?
+    private var iconVisibilityObserver: AnyCancellable?
 
     override init() {
         settings = SettingsStore(shortcut: ShortcutStore.load())
@@ -35,10 +34,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         languageObserver = settings.$language.sink { [weak self] _ in
             DispatchQueue.main.async { self?.rebuildLanguageMenu() }
         }
+        iconVisibilityObserver = settings.$isMenuBarIconVisible.sink { [weak self] isVisible in
+            self?.statusItem.isVisible = isVisible
+        }
         hotKey.onPress = { [weak self] in self?.controller.hotKeyPressed() }
         hotKey.onRelease = { [weak self] in self?.controller.hotKeyReleased() }
         activate(shortcut)
         Task { await controller.start() }
+    }
+
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        settingsWindow.show()
+        return false
     }
 
     @discardableResult
@@ -142,8 +149,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc private func handleOpenMicrophoneSettings() {
-        guard let url = URL(string: Self.microphoneSettingsURL) else { return }
-        NSWorkspace.shared.open(url)
+        settings.openMicrophoneSettings()
     }
 
     @objc private func handleQuit() {

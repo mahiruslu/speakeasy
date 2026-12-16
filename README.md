@@ -49,6 +49,7 @@ To enable direct paste, open **Ayarlar → Genel → Yapıştırma** (the UI is 
 - Toast at the bottom of the screen shows what was transcribed
 - "Copy last text again" from the menu bar
 - Optional launch at login
+- Optional menu bar icon: hide it from **Ayarlar → Genel → Uygulama**; reopen Speakeasy from Finder or Spotlight to get back to the settings
 
 <p align="center">
   <img src="docs/general.png" width="46%" alt="General settings">

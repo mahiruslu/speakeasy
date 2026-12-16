@@ -8,7 +8,7 @@ enum SettingsTab: Hashable {
 
 enum SettingsMetrics {
     static let windowWidth: CGFloat = 640
-    static let windowHeight: CGFloat = 620
+    static let windowHeight: CGFloat = 700
     static let cornerRadius: CGFloat = 8
     static let shortcutHorizontalPadding: CGFloat = 14
     static let shortcutVerticalPadding: CGFloat = 7
@@ -41,67 +41,154 @@ struct SettingsView: View {
     }
 }
 
+struct SectionFooter: View {
+    let text: String
+
+    var body: some View {
+        Text(text)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .multilineTextAlignment(.leading)
+            .font(.callout)
+            .foregroundStyle(.secondary)
+    }
+}
+
 struct GeneralSettingsView: View {
     @ObservedObject var settings: SettingsStore
 
     var body: some View {
         Form {
-            Section("Kısayol") {
-                HStack {
+            shortcutSection
+            languageSection
+            permissionsSection
+            pasteSection
+            appSection
+        }
+        .formStyle(.grouped)
+    }
+
+    private var shortcutSection: some View {
+        Section {
+            LabeledContent("Kayıt kısayolu") {
+                HStack(spacing: SettingsMetrics.rowSpacing) {
                     Text(settings.shortcutText)
                         .font(.system(.title3, design: .rounded).weight(.semibold))
                         .padding(.horizontal, SettingsMetrics.shortcutHorizontalPadding)
                         .padding(.vertical, SettingsMetrics.shortcutVerticalPadding)
                         .background(RoundedRectangle(cornerRadius: SettingsMetrics.cornerRadius).fill(.quaternary))
-                    Spacer()
                     Button("Değiştir…") { settings.onChangeShortcut?() }
                 }
-                Text("Basılı tut, konuş, bırak. Metin panoya kopyalanır; Erişebilirlik izni verdiysen doğrudan yapıştırılır, vermediysen Cmd+V ile yapıştırırsın. Kısa dokunursan kayıt açık kalır, bir daha basınca durur.")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
             }
+        } header: {
+            Text("Kısayol")
+        } footer: {
+            SectionFooter(text: "Basılı tut, konuş, bırak. Kısa dokunursan kayıt açık kalır, bir daha basınca durur.")
+        }
+    }
 
-            Section("Dil") {
-                Picker("Konuşma dili", selection: $settings.language) {
-                    ForEach(DictationLanguage.allCases, id: \.self) { language in
-                        Text(language.menuTitle).tag(language)
-                    }
+    private var languageSection: some View {
+        Section {
+            Picker("Konuşma dili", selection: $settings.language) {
+                ForEach(DictationLanguage.allCases, id: \.self) { language in
+                    Text(language.menuTitle).tag(language)
                 }
-                Text("Türkçe seçiliyken İngilizce teknik terimler de tanınır. Otomatik algılama, aynı cümlede dil karışınca şaşabilir.")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
             }
+        } header: {
+            Text("Dil")
+        } footer: {
+            SectionFooter(text: "Türkçe seçiliyken İngilizce teknik terimler de tanınır. Otomatik algılama, aynı cümlede dil karışınca şaşabilir.")
+        }
+    }
 
-            Section("Yapıştırma") {
-                Toggle("Odaktaki alana doğrudan yapıştır", isOn: $settings.isAutoPasteEnabled)
-                    .disabled(!settings.isAccessibilityGranted)
-                HStack {
-                    Image(systemName: settings.isAccessibilityGranted ? "checkmark.circle.fill" : "minus.circle")
-                        .foregroundStyle(settings.isAccessibilityGranted ? .green : .secondary)
-                    Text(settings.isAccessibilityGranted ? "Erişebilirlik izni verildi" : "Erişebilirlik izni yok")
-                    Spacer()
-                    if !settings.isAccessibilityGranted {
-                        Button("İzin ver…") { settings.requestAccessibility() }
-                    }
-                }
-                Text("İsteğe bağlı. İzin vermezsen metin sadece panoya kopyalanır ve Cmd+V ile yapıştırırsın. İzin verirsen metin, imlecin olduğu yere kendiliğinden yapıştırılır (pano da güncellenir).")
+    private var permissionsSection: some View {
+        Section {
+            PermissionRow(
+                title: "Mikrofon",
+                isGranted: settings.microphoneStatus == .authorized,
+                grantedText: "Verildi",
+                missingText: settings.microphoneStatus == .notDetermined ? "Henüz sorulmadı" : "Verilmedi",
+                actionTitle: "Sistem Ayarları'nı aç…",
+                action: settings.openMicrophoneSettings
+            )
+            PermissionRow(
+                title: "Erişebilirlik (isteğe bağlı)",
+                isGranted: settings.isAccessibilityGranted,
+                grantedText: "Verildi",
+                missingText: "Verilmedi",
+                actionTitle: "İzin ver…",
+                action: settings.requestAccessibility
+            )
+        } header: {
+            Text("İzinler")
+        } footer: {
+            SectionFooter(text: "Mikrofon kayıt için gerekli. Erişebilirlik yalnızca doğrudan yapıştırma içindir.")
+        }
+    }
+
+    private var pasteSection: some View {
+        Section {
+            Toggle("Odaktaki alana doğrudan yapıştır", isOn: Binding(
+                get: { settings.isAutoPasteEnabled && settings.isAccessibilityGranted },
+                set: { settings.isAutoPasteEnabled = $0 }
+            ))
+            .disabled(!settings.isAccessibilityGranted)
+        } header: {
+            Text("Yapıştırma")
+        } footer: {
+            SectionFooter(text: pasteFooter)
+        }
+    }
+
+    private var pasteFooter: String {
+        if settings.isAccessibilityGranted {
+            return "Metin imlecin olduğu yere yapıştırılır, pano da güncellenir. Kapatırsan sadece panoya kopyalanır."
+        }
+        return "Erişebilirlik izni verilene kadar metin sadece panoya kopyalanır; Cmd+V ile yapıştırırsın."
+    }
+
+    private var appSection: some View {
+        Section {
+            Toggle("Oturum açınca otomatik başlat", isOn: Binding(
+                get: { settings.isLaunchAtLoginEnabled },
+                set: { settings.setLaunchAtLogin($0) }
+            ))
+            if let error = settings.launchAtLoginError {
+                Text(error)
                     .font(.callout)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.red)
             }
+            Toggle("Menü çubuğunda göster", isOn: $settings.isMenuBarIconVisible)
+            LabeledContent("Uygulamayı kapat") {
+                Button("Speakeasy'den çık") { NSApplication.shared.terminate(nil) }
+            }
+        } header: {
+            Text("Uygulama")
+        } footer: {
+            if !settings.isMenuBarIconVisible {
+                SectionFooter(text: "Simge gizliyken kısayol çalışmaya devam eder. Ayarlara dönmek için Speakeasy'yi Finder veya Spotlight'tan yeniden aç.")
+            }
+        }
+    }
+}
 
-            Section("Başlatma") {
-                Toggle("Oturum açınca otomatik başlat", isOn: Binding(
-                    get: { settings.isLaunchAtLoginEnabled },
-                    set: { settings.setLaunchAtLogin($0) }
-                ))
-                if let error = settings.launchAtLoginError {
-                    Text(error)
-                        .font(.callout)
-                        .foregroundStyle(.red)
+struct PermissionRow: View {
+    let title: String
+    let isGranted: Bool
+    let grantedText: String
+    let missingText: String
+    let actionTitle: String
+    let action: () -> Void
+
+    var body: some View {
+        LabeledContent(title) {
+            HStack(spacing: SettingsMetrics.rowSpacing) {
+                Label(isGranted ? grantedText : missingText, systemImage: isGranted ? "checkmark.circle.fill" : "minus.circle")
+                    .foregroundStyle(isGranted ? Color.green : Color.secondary)
+                if !isGranted {
+                    Button(actionTitle, action: action)
                 }
             }
         }
-        .formStyle(.grouped)
     }
 }
 

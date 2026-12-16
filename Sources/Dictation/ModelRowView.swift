@@ -17,7 +17,7 @@ struct ModelRowView: View {
                     .fixedSize(horizontal: false, vertical: true)
                 Text(ByteFormat.string(model.sizeBytes))
                     .font(.caption)
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
             }
             Spacer(minLength: SettingsMetrics.rowSpacing)
             trailing
