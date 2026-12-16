@@ -62,14 +62,15 @@ enum L10n {
     static var tabGeneral: String { t("Genel", "General") }
     static var tabModels: String { t("Modeller", "Models") }
 
+    static var recordShortcut: String { t("Kayıt kısayolu", "Record shortcut") }
     static var sectionShortcut: String { t("Kısayol", "Shortcut") }
     static var change: String { t("Değiştir…", "Change…") }
-    static var shortcutHelp: String {
-        t("Basılı tut, konuş, bırak. Metin panoya kopyalanır; Erişebilirlik izni verdiysen doğrudan yapıştırılır, vermediysen Cmd+V ile yapıştırırsın. Kısa dokunursan kayıt açık kalır, bir daha basınca durur.",
-          "Hold, speak, release. The text is copied to the clipboard; if you granted Accessibility permission it is pasted directly, otherwise paste it with Cmd+V. A short tap keeps recording on until you press again.")
+    static var shortcutFooter: String {
+        t("Basılı tut, konuş, bırak. Kısa dokunursan kayıt açık kalır, bir daha basınca durur.",
+          "Hold, speak, release. A short tap keeps recording on until you press again.")
     }
 
-    static var sectionSpeechLanguage: String { t("Konuşma dili", "Speech language") }
+    static var sectionSpeechLanguage: String { t("Dil", "Language") }
     static var speechLanguagePicker: String { t("Konuşma dili", "Speech language") }
     static var speechLanguageHelp: String {
         t("Türkçe seçiliyken İngilizce teknik terimler de tanınır. Otomatik algılama, aynı cümlede dil karışınca şaşabilir.",
@@ -80,18 +81,39 @@ enum L10n {
     static var interfaceLanguagePicker: String { t("Arayüz dili", "Interface language") }
     static var themePicker: String { t("Tema", "Theme") }
 
-    static var sectionPaste: String { t("Yapıştırma", "Pasting") }
-    static var autoPasteToggle: String { t("Odaktaki alana doğrudan yapıştır", "Paste directly into the focused field") }
-    static var accessibilityGranted: String { t("Erişebilirlik izni verildi", "Accessibility permission granted") }
-    static var accessibilityMissing: String { t("Erişebilirlik izni yok", "No Accessibility permission") }
+    static var sectionPermissions: String { t("İzinler", "Permissions") }
+    static var microphone: String { t("Mikrofon", "Microphone") }
+    static var accessibilityOptional: String { t("Erişebilirlik (isteğe bağlı)", "Accessibility (optional)") }
+    static var permissionGranted: String { t("Verildi", "Granted") }
+    static var permissionMissing: String { t("Verilmedi", "Not granted") }
+    static var permissionNotAsked: String { t("Henüz sorulmadı", "Not asked yet") }
+    static var openSystemSettings: String { t("Sistem Ayarları'nı aç…", "Open System Settings…") }
     static var grantPermission: String { t("İzin ver…", "Grant…") }
-    static var pasteHelp: String {
-        t("İsteğe bağlı. İzin vermezsen metin sadece panoya kopyalanır ve Cmd+V ile yapıştırırsın. İzin verirsen metin, imlecin olduğu yere kendiliğinden yapıştırılır (pano da güncellenir).",
-          "Optional. Without permission the text is only copied and you paste it with Cmd+V. With permission the text is pasted at the cursor automatically (the clipboard is updated too).")
+    static var permissionsFooter: String {
+        t("Mikrofon kayıt için gerekli. Erişebilirlik yalnızca doğrudan yapıştırma içindir.",
+          "Microphone is required for recording. Accessibility is only for direct pasting.")
     }
 
-    static var sectionLaunch: String { t("Başlatma", "Startup") }
+    static var sectionPaste: String { t("Yapıştırma", "Pasting") }
+    static var autoPasteToggle: String { t("Odaktaki alana doğrudan yapıştır", "Paste directly into the focused field") }
+    static var pasteFooterGranted: String {
+        t("Metin imlecin olduğu yere yapıştırılır, pano da güncellenir. Kapatırsan sadece panoya kopyalanır.",
+          "The text is pasted at the cursor and the clipboard is updated too. If you turn it off, the text is only copied.")
+    }
+    static var pasteFooterMissing: String {
+        t("Erişebilirlik izni verilene kadar metin sadece panoya kopyalanır; Cmd+V ile yapıştırırsın.",
+          "Until Accessibility permission is granted the text is only copied; paste it with Cmd+V.")
+    }
+
+    static var sectionApp: String { t("Uygulama", "App") }
     static var launchAtLogin: String { t("Oturum açınca otomatik başlat", "Launch at login") }
+    static var showInMenuBar: String { t("Menü çubuğunda göster", "Show in menu bar") }
+    static var quitApp: String { t("Uygulamayı kapat", "Quit the app") }
+    static var quitSpeakeasy: String { t("Speakeasy'den çık", "Quit Speakeasy") }
+    static var iconHiddenFooter: String {
+        t("Simge gizliyken kısayol çalışmaya devam eder. Ayarlara dönmek için Speakeasy'yi Finder veya Spotlight'tan yeniden aç.",
+          "While the icon is hidden the shortcut keeps working. To get back to Settings, reopen Speakeasy from Finder or Spotlight.")
+    }
 
     // MARK: Models
     static func activeModel(_ title: String) -> String { t("Aktif model: \(title)", "Active model: \(title)") }

@@ -8,7 +8,7 @@ enum SettingsTab: Hashable {
 
 enum SettingsMetrics {
     static let windowWidth: CGFloat = 640
-    static let windowHeight: CGFloat = 620
+    static let windowHeight: CGFloat = 790
     static let cornerRadius: CGFloat = 8
     static let shortcutHorizontalPadding: CGFloat = 14
     static let shortcutVerticalPadding: CGFloat = 7
@@ -42,81 +42,173 @@ struct SettingsView: View {
     }
 }
 
+struct SectionFooter: View {
+    let text: String
+
+    var body: some View {
+        Text(text)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .multilineTextAlignment(.leading)
+            .font(.callout)
+            .foregroundStyle(.secondary)
+    }
+}
+
 struct GeneralSettingsView: View {
     @ObservedObject var settings: SettingsStore
 
     var body: some View {
         Form {
-            Section(L10n.sectionShortcut) {
-                HStack {
+            shortcutSection
+            languageSection
+            appearanceSection
+            permissionsSection
+            pasteSection
+            appSection
+        }
+        .formStyle(.grouped)
+    }
+
+    private var shortcutSection: some View {
+        Section {
+            LabeledContent(L10n.recordShortcut) {
+                HStack(spacing: SettingsMetrics.rowSpacing) {
                     Text(settings.shortcutText)
                         .font(.system(.title3, design: .rounded).weight(.semibold))
                         .padding(.horizontal, SettingsMetrics.shortcutHorizontalPadding)
                         .padding(.vertical, SettingsMetrics.shortcutVerticalPadding)
                         .background(RoundedRectangle(cornerRadius: SettingsMetrics.cornerRadius).fill(.quaternary))
-                    Spacer()
                     Button(L10n.change) { settings.onChangeShortcut?() }
                 }
-                Text(L10n.shortcutHelp)
+            }
+        } header: {
+            Text(L10n.sectionShortcut)
+        } footer: {
+            SectionFooter(text: L10n.shortcutFooter)
+        }
+    }
+
+    private var languageSection: some View {
+        Section {
+            Picker(L10n.speechLanguagePicker, selection: $settings.language) {
+                ForEach(DictationLanguage.allCases, id: \.self) { language in
+                    Text(language.menuTitle).tag(language)
+                }
+            }
+        } header: {
+            Text(L10n.sectionSpeechLanguage)
+        } footer: {
+            SectionFooter(text: L10n.speechLanguageHelp)
+        }
+    }
+
+    private var appearanceSection: some View {
+        Section {
+            Picker(L10n.interfaceLanguagePicker, selection: $settings.interfaceLanguage) {
+                ForEach(AppLanguage.allCases, id: \.self) { language in
+                    Text(language.displayName).tag(language)
+                }
+            }
+            Picker(L10n.themePicker, selection: $settings.appearance) {
+                ForEach(AppearanceMode.allCases, id: \.self) { mode in
+                    Label(mode.title, systemImage: mode.symbolName).tag(mode)
+                }
+            }
+            .pickerStyle(.segmented)
+        } header: {
+            Text(L10n.sectionAppearance)
+        }
+    }
+
+    private var permissionsSection: some View {
+        Section {
+            PermissionRow(
+                title: L10n.microphone,
+                isGranted: settings.microphoneStatus == .authorized,
+                grantedText: L10n.permissionGranted,
+                missingText: settings.microphoneStatus == .notDetermined ? L10n.permissionNotAsked : L10n.permissionMissing,
+                actionTitle: L10n.openSystemSettings,
+                action: settings.openMicrophoneSettings
+            )
+            PermissionRow(
+                title: L10n.accessibilityOptional,
+                isGranted: settings.isAccessibilityGranted,
+                grantedText: L10n.permissionGranted,
+                missingText: L10n.permissionMissing,
+                actionTitle: L10n.grantPermission,
+                action: settings.requestAccessibility
+            )
+        } header: {
+            Text(L10n.sectionPermissions)
+        } footer: {
+            SectionFooter(text: L10n.permissionsFooter)
+        }
+    }
+
+    private var pasteSection: some View {
+        Section {
+            Toggle(L10n.autoPasteToggle, isOn: Binding(
+                get: { settings.isAutoPasteEnabled && settings.isAccessibilityGranted },
+                set: { settings.isAutoPasteEnabled = $0 }
+            ))
+            .disabled(!settings.isAccessibilityGranted)
+        } header: {
+            Text(L10n.sectionPaste)
+        } footer: {
+            SectionFooter(text: pasteFooter)
+        }
+    }
+
+    private var pasteFooter: String {
+        if settings.isAccessibilityGranted {
+            return L10n.pasteFooterGranted
+        }
+        return L10n.pasteFooterMissing
+    }
+
+    private var appSection: some View {
+        Section {
+            Toggle(L10n.launchAtLogin, isOn: Binding(
+                get: { settings.isLaunchAtLoginEnabled },
+                set: { settings.setLaunchAtLogin($0) }
+            ))
+            if let error = settings.launchAtLoginError {
+                Text(error)
                     .font(.callout)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.red)
             }
-
-            Section(L10n.sectionSpeechLanguage) {
-                Picker(L10n.speechLanguagePicker, selection: $settings.language) {
-                    ForEach(DictationLanguage.allCases, id: \.self) { language in
-                        Text(language.menuTitle).tag(language)
-                    }
-                }
-                Text(L10n.speechLanguageHelp)
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
+            Toggle(L10n.showInMenuBar, isOn: $settings.isMenuBarIconVisible)
+            LabeledContent(L10n.quitApp) {
+                Button(L10n.quitSpeakeasy) { NSApplication.shared.terminate(nil) }
             }
-
-            Section(L10n.sectionAppearance) {
-                Picker(L10n.interfaceLanguagePicker, selection: $settings.interfaceLanguage) {
-                    ForEach(AppLanguage.allCases, id: \.self) { language in
-                        Text(language.displayName).tag(language)
-                    }
-                }
-                Picker(L10n.themePicker, selection: $settings.appearance) {
-                    ForEach(AppearanceMode.allCases, id: \.self) { mode in
-                        Label(mode.title, systemImage: mode.symbolName).tag(mode)
-                    }
-                }
-                .pickerStyle(.segmented)
+        } header: {
+            Text(L10n.sectionApp)
+        } footer: {
+            if !settings.isMenuBarIconVisible {
+                SectionFooter(text: L10n.iconHiddenFooter)
             }
+        }
+    }
+}
 
-            Section(L10n.sectionPaste) {
-                Toggle(L10n.autoPasteToggle, isOn: $settings.isAutoPasteEnabled)
-                    .disabled(!settings.isAccessibilityGranted)
-                HStack {
-                    Image(systemName: settings.isAccessibilityGranted ? "checkmark.circle.fill" : "minus.circle")
-                        .foregroundStyle(settings.isAccessibilityGranted ? .green : .secondary)
-                    Text(settings.isAccessibilityGranted ? L10n.accessibilityGranted : L10n.accessibilityMissing)
-                    Spacer()
-                    if !settings.isAccessibilityGranted {
-                        Button(L10n.grantPermission) { settings.requestAccessibility() }
-                    }
-                }
-                Text(L10n.pasteHelp)
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-            }
+struct PermissionRow: View {
+    let title: String
+    let isGranted: Bool
+    let grantedText: String
+    let missingText: String
+    let actionTitle: String
+    let action: () -> Void
 
-            Section(L10n.sectionLaunch) {
-                Toggle(L10n.launchAtLogin, isOn: Binding(
-                    get: { settings.isLaunchAtLoginEnabled },
-                    set: { settings.setLaunchAtLogin($0) }
-                ))
-                if let error = settings.launchAtLoginError {
-                    Text(error)
-                        .font(.callout)
-                        .foregroundStyle(.red)
+    var body: some View {
+        LabeledContent(title) {
+            HStack(spacing: SettingsMetrics.rowSpacing) {
+                Label(isGranted ? grantedText : missingText, systemImage: isGranted ? "checkmark.circle.fill" : "minus.circle")
+                    .foregroundStyle(isGranted ? Color.green : Color.secondary)
+                if !isGranted {
+                    Button(actionTitle, action: action)
                 }
             }
         }
-        .formStyle(.grouped)
     }
 }
 

@@ -18,6 +18,7 @@ final class SettingsWindowController {
         let target = window ?? makeWindow()
         window = target
         modelManager.refresh()
+        settings.refreshPermissionStatus()
         NSApp.activate()
         target.makeKeyAndOrderFront(nil)
     }

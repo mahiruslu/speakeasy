@@ -39,7 +39,7 @@ Speakeasy listens while you hold a shortcut, transcribes with [WhisperKit](https
 
 The global shortcut uses Carbon hot keys, so it works without any special permission. Accessibility is only used to send a single `⌘ V` keystroke to the focused app. If you never grant it, nothing changes: Speakeasy keeps working as a clipboard tool.
 
-To enable direct paste, open **Ayarlar → Genel → Yapıştırma** (the UI is in Turkish) and click **İzin ver…**. The switch next to it turns direct paste on or off at any time.
+To enable direct paste, open **Settings → General → Permissions** (**Ayarlar → Genel → İzinler** in Turkish) and grant **Accessibility** (**İzin ver…**). The Pasting switch turns direct paste on or off at any time.
 
 ## Features
 
@@ -49,6 +49,9 @@ To enable direct paste, open **Ayarlar → Genel → Yapıştırma** (the UI is 
 - Toast at the bottom of the screen shows what was transcribed
 - "Copy last text again" from the menu bar
 - Optional launch at login
+- Optional menu bar icon: hide it from **Settings → General → App** (**Ayarlar → Genel → Uygulama**); reopen Speakeasy from Finder or Spotlight to get back to the settings
+- Interface in Turkish or English (switches instantly, defaults to your system language)
+- Light, dark or system appearance
 
 <p align="center">
   <img src="docs/general.png" width="46%" alt="General settings">

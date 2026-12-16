@@ -1,4 +1,5 @@
 import AppKit
+import AVFoundation
 import Combine
 import DictationKit
 import ServiceManagement
@@ -8,6 +9,8 @@ final class SettingsStore: ObservableObject {
     private static let languageDefaultsKey = "dictation.language"
     private static let autoPasteDefaultsKey = "dictation.autoPaste"
     private static let appearanceDefaultsKey = "dictation.appearance"
+    private static let menuBarIconDefaultsKey = "dictation.menuBarIconVisible"
+    private static let microphoneSettingsURL = "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone"
 
     @Published var language: DictationLanguage {
         didSet { UserDefaults.standard.set(language.rawValue, forKey: Self.languageDefaultsKey) }
@@ -24,6 +27,10 @@ final class SettingsStore: ObservableObject {
             applyAppearance()
         }
     }
+    @Published var isMenuBarIconVisible: Bool {
+        didSet { UserDefaults.standard.set(isMenuBarIconVisible, forKey: Self.menuBarIconDefaultsKey) }
+    }
+    @Published private(set) var microphoneStatus = AVCaptureDevice.authorizationStatus(for: .audio)
     @Published private(set) var isAccessibilityGranted = AccessibilityPermission.isGranted
     @Published private(set) var shortcutText: String
     @Published private(set) var isLaunchAtLoginEnabled: Bool
@@ -43,10 +50,11 @@ final class SettingsStore: ObservableObject {
         shortcutText = shortcut.displayString
         isLaunchAtLoginEnabled = SMAppService.mainApp.status == .enabled
         isAutoPasteEnabled = UserDefaults.standard.object(forKey: Self.autoPasteDefaultsKey) as? Bool ?? true
+        isMenuBarIconVisible = UserDefaults.standard.object(forKey: Self.menuBarIconDefaultsKey) as? Bool ?? true
         activationObserver = NotificationCenter.default.addObserver(
             forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main
         ) { [weak self] _ in
-            MainActor.assumeIsolated { self?.refreshAccessibilityStatus() }
+            MainActor.assumeIsolated { self?.refreshPermissionStatus() }
         }
     }
 
@@ -54,13 +62,19 @@ final class SettingsStore: ObservableObject {
         NSApplication.shared.appearance = appearance.nsAppearance
     }
 
-    func refreshAccessibilityStatus() {
+    func refreshPermissionStatus() {
         isAccessibilityGranted = AccessibilityPermission.isGranted
+        microphoneStatus = AVCaptureDevice.authorizationStatus(for: .audio)
     }
 
     func requestAccessibility() {
         AccessibilityPermission.requestPrompt()
-        refreshAccessibilityStatus()
+        refreshPermissionStatus()
+    }
+
+    func openMicrophoneSettings() {
+        guard let url = URL(string: Self.microphoneSettingsURL) else { return }
+        NSWorkspace.shared.open(url)
     }
 
     func updateShortcut(_ shortcut: Shortcut) {
