@@ -23,7 +23,7 @@ final class SettingsWindowController {
     private func makeWindow() -> NSWindow {
         let hosting = NSHostingController(rootView: SettingsView(settings: settings, modelManager: modelManager))
         let newWindow = NSWindow(contentViewController: hosting)
-        newWindow.title = "Söz Ayarları"
+        newWindow.title = "Speakeasy Ayarları"
         newWindow.styleMask = [.titled, .closable, .miniaturizable]
         newWindow.isReleasedWhenClosed = false
         newWindow.center()

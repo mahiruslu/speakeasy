@@ -3,11 +3,11 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleName</key>
-    <string>Söz</string>
+    <string>Speakeasy</string>
     <key>CFBundleDisplayName</key>
-    <string>Söz</string>
+    <string>Speakeasy</string>
     <key>CFBundleIdentifier</key>
-    <string>tr.local.soz</string>
+    <string>io.github.mahiruslu.speakeasy</string>
     <key>CFBundleExecutable</key>
     <string>Dictation</string>
     <key>CFBundleIconFile</key>

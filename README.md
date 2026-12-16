@@ -1,8 +1,8 @@
-# mac-dictation
+# Speakeasy
 
-A menu-bar dictation app for macOS that runs entirely on-device with [WhisperKit](https://github.com/argmaxinc/WhisperKit) (Whisper on CoreML).
+Speak easy: a menu-bar dictation app for macOS that runs entirely on-device with [WhisperKit](https://github.com/argmaxinc/WhisperKit) (Whisper on CoreML).
 
-It needs **no Accessibility permission**: the global shortcut uses Carbon hot keys, and the result is copied to the clipboard (press Cmd+V to paste). Only microphone access is required, which makes it usable on locked-down corporate Macs.
+It needs **no Accessibility permission**: the global shortcut uses Carbon hot keys, and the result is copied to the clipboard (press Cmd+V to paste). Only microphone access is required, which makes it usable on locked-down corporate Macs. It gets by without the permissions most dictation apps demand, hence the name.
 
 ## Features
 
@@ -33,3 +33,7 @@ swift run dictation-cli transcribe audio.wav tr-en
 ```
 
 The first launch downloads the default model (about 650 MB) from Hugging Face.
+
+## License
+
+MIT
