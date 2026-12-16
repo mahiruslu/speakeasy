@@ -6,6 +6,18 @@ struct ModelRowView: View {
 
     let model: WhisperModel
     @ObservedObject var manager: ModelManager
+    @State private var isConfirmingDelete = false
+
+    private var state: ModelRowState { manager.rowState(for: model) }
+
+    private var isActive: Bool { state == .active }
+
+    private var isDownloaded: Bool {
+        switch state {
+        case .active, .installed: return true
+        default: return false
+        }
+    }
 
     var body: some View {
         HStack(spacing: SettingsMetrics.rowSpacing) {
@@ -22,7 +34,42 @@ struct ModelRowView: View {
             Spacer(minLength: SettingsMetrics.rowSpacing)
             trailing
         }
-        .padding(.vertical, 6)
+        .padding(SettingsMetrics.cardPadding)
+        .background(
+            RoundedRectangle(cornerRadius: SettingsMetrics.cardRadius)
+                .fill(cardFill)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: SettingsMetrics.cardRadius)
+                .strokeBorder(cardBorder, lineWidth: isActive ? 2 : (isDownloaded ? 1.5 : 1))
+        )
+        .confirmationDialog(
+            L10n.deleteModelTitle(model.title.text),
+            isPresented: $isConfirmingDelete,
+            titleVisibility: .visible
+        ) {
+            Button(L10n.delete, role: .destructive) { Task { await manager.delete(model) } }
+            Button(L10n.cancel, role: .cancel) {}
+        } message: {
+            Text(deleteMessage)
+        }
+    }
+
+    private var cardFill: Color {
+        if isActive { return Color.green.opacity(0.10) }
+        if isDownloaded { return Color.accentColor.opacity(0.06) }
+        return Color.clear
+    }
+
+    private var cardBorder: Color {
+        if isActive { return Color.green }
+        if isDownloaded { return Color.accentColor.opacity(0.6) }
+        return Color.secondary.opacity(0.25)
+    }
+
+    private var deleteMessage: String {
+        let base = L10n.deleteModelMessage(size: ByteFormat.string(ModelStore.installedBytes(model)))
+        return isActive ? base + "\n" + L10n.deleteActiveModelWarning : base
     }
 
     private var titleLine: some View {
@@ -36,10 +83,14 @@ struct ModelRowView: View {
 
     @ViewBuilder
     private var trailing: some View {
-        switch manager.rowState(for: model) {
+        switch state {
         case .active:
-            Label(L10n.active, systemImage: "checkmark.circle.fill")
-                .foregroundStyle(.green)
+            HStack(spacing: 8) {
+                Label(L10n.active, systemImage: "checkmark.circle.fill")
+                    .foregroundStyle(.green)
+                    .fontWeight(.semibold)
+                deleteButton
+            }
         case .loading:
             HStack(spacing: 6) {
                 ProgressView().controlSize(.small)
@@ -72,7 +123,7 @@ struct ModelRowView: View {
     }
 
     private var deleteButton: some View {
-        Button(role: .destructive) { manager.delete(model) } label: {
+        Button(role: .destructive) { isConfirmingDelete = true } label: {
             Image(systemName: "trash")
         }
         .help(L10n.deleteModelHelp)

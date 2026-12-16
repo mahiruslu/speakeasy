@@ -15,6 +15,9 @@ enum SettingsMetrics {
     static let rowSpacing: CGFloat = 12
     static let progressWidth: CGFloat = 110
     static let headerPadding: CGFloat = 16
+    static let cardPadding: CGFloat = 12
+    static let cardRadius: CGFloat = 10
+    static let cardSpacing: CGFloat = 8
 }
 
 struct SettingsView: View {
@@ -219,10 +222,14 @@ struct ModelsSettingsView: View {
         VStack(spacing: 0) {
             header
             Divider()
-            List(ModelCatalog.models) { model in
-                ModelRowView(model: model, manager: modelManager)
+            ScrollView {
+                LazyVStack(spacing: SettingsMetrics.cardSpacing) {
+                    ForEach(ModelCatalog.models) { model in
+                        ModelRowView(model: model, manager: modelManager)
+                    }
+                }
+                .padding(SettingsMetrics.headerPadding)
             }
-            .listStyle(.inset)
         }
     }
 

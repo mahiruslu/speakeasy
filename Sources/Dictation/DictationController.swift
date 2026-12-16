@@ -33,6 +33,7 @@ final class DictationController {
         self.modelManager = modelManager
         modelManager.onStatusText = { [weak self] text in self?.onStatusText?(text) }
         modelManager.onReady = { [weak self] in self?.handleModelReady() }
+        modelManager.onUnloaded = { [weak self] in self?.handleModelUnloaded() }
     }
 
     func start() async {
@@ -69,6 +70,11 @@ final class DictationController {
     private func handleModelReady() {
         guard state == .loading else { return }
         state = .idle
+    }
+
+    private func handleModelUnloaded() {
+        guard state == .idle else { return }
+        state = .loading
     }
 
     private func beginRecording() {

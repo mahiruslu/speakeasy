@@ -35,6 +35,7 @@ final class ModelManager: ObservableObject {
 
     var onStatusText: ((String) -> Void)?
     var onReady: (() -> Void)?
+    var onUnloaded: (() -> Void)?
 
     private var downloadTasks: [String: Task<Void, Never>] = [:]
 
@@ -115,9 +116,15 @@ final class ModelManager: ObservableObject {
         await load(model)
     }
 
-    func delete(_ model: WhisperModel) {
-        let isActiveInstalled = model.variant == activeVariant && installedVariants.contains(model.variant)
-        guard !isActiveInstalled else { return }
+    func delete(_ model: WhisperModel) async {
+        guard loadingVariant != model.variant else { return }
+        let isActiveLoaded = model.variant == activeVariant && isTranscriberReady
+        if isActiveLoaded {
+            await transcriber.unload()
+            isTranscriberReady = false
+            onStatusText?(L10n.modelNotReady)
+            onUnloaded?()
+        }
         downloadTasks[model.variant]?.cancel()
         downloads[model.variant] = nil
         loadFailures[model.variant] = nil

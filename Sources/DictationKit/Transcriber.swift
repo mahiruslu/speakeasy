@@ -37,6 +37,11 @@ public actor Transcriber {
         loadedVariant = model.variant
     }
 
+    public func unload() {
+        pipeline = nil
+        loadedVariant = nil
+    }
+
     private static let englishPreferenceMargin: Float = 0.02
 
     public func transcribe(samples: [Float], language: DictationLanguage) async throws -> String {

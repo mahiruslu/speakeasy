@@ -130,6 +130,14 @@ enum L10n {
     static var resume: String { t("Devam et", "Resume") }
     static var download: String { t("İndir", "Download") }
     static var deleteModelHelp: String { t("Modeli diskten sil", "Delete model from disk") }
+    static var delete: String { t("Sil", "Delete") }
+    static func deleteModelTitle(_ title: String) -> String { t("\(title) silinsin mi?", "Delete \(title)?") }
+    static func deleteModelMessage(size: String) -> String {
+        t("\(size) disk alanı boşalır. İstersen sonra tekrar indirebilirsin.", "This frees \(size) of disk space. You can download it again later.")
+    }
+    static var deleteActiveModelWarning: String {
+        t("Bu şu an aktif model. Silersen başka bir model seçip indirene kadar dikte çalışmaz.", "This is the active model. Until you pick and download another one, dictation won't work.")
+    }
     static var noInternet: String { t("İnternet bağlantısı yok", "No internet connection") }
 
     // MARK: Appearance modes
