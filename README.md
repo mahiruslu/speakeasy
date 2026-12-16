@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/toast.png?v=2" width="480" alt="Translucent toast showing the transcribed text">
+  <img src="docs/toast.png?v=3" width="480" alt="Translucent toast showing the transcribed text">
 </p>
 
 Speakeasy listens while you hold a shortcut, transcribes with [WhisperKit](https://github.com/argmaxinc/WhisperKit) (Whisper on CoreML), and hands you the text. Audio never leaves the device.
