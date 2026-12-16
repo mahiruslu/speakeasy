@@ -1,0 +1,38 @@
+import AppKit
+import SwiftUI
+
+@MainActor
+enum SettingsSnapshot {
+    private static let settleSeconds = 0.6
+    private static let tallHeight: CGFloat = 1100
+
+    static func render(to directory: String) {
+        _ = NSApplication.shared
+        try? FileManager.default.createDirectory(atPath: directory, withIntermediateDirectories: true)
+        let settings = SettingsStore(shortcut: .standard)
+        let manager = ModelManager.preview()
+        let general = GeneralSettingsView(settings: settings)
+        write(view: general, height: SettingsMetrics.windowHeight, to: "\(directory)/general.png")
+        let models = ModelsSettingsView(modelManager: manager)
+        write(view: models, height: tallHeight, to: "\(directory)/models.png")
+        let toast = ToastView(title: "Kopyalandı · Cmd+V ile yapıştır", message: "Çıkacağımız zaman deploy yapmamız lazım. Önce pull request'i merge edelim, sonra Jira ticket'ını güncelleriz.")
+        write(view: toast.padding(24), width: ToastMetrics.width + 48, height: 140, to: "\(directory)/toast.png")
+    }
+
+    private static func write<Content: View>(view: Content, width: CGFloat = SettingsMetrics.windowWidth, height: CGFloat, to path: String) {
+        let backed = view.background(Color(nsColor: .windowBackgroundColor))
+        let hosting = NSHostingView(rootView: backed)
+        let size = NSSize(width: width, height: height)
+        hosting.frame = NSRect(origin: .zero, size: size)
+        let window = NSWindow(contentRect: hosting.frame, styleMask: [.titled], backing: .buffered, defer: false)
+        window.contentView = hosting
+        window.orderBack(nil)
+        RunLoop.current.run(until: Date().addingTimeInterval(settleSeconds))
+        hosting.layoutSubtreeIfNeeded()
+        guard let rep = hosting.bitmapImageRepForCachingDisplay(in: hosting.bounds) else { return }
+        hosting.cacheDisplay(in: hosting.bounds, to: rep)
+        guard let png = rep.representation(using: .png, properties: [:]) else { return }
+        try? png.write(to: URL(fileURLWithPath: path))
+        print("yazıldı: \(path)")
+    }
+}
