@@ -2,18 +2,23 @@ import Carbon.HIToolbox
 
 final class HotKey {
     private static let signature: OSType = 0x4449_4354
-    private static let identifier: UInt32 = 1
 
     var onPress: (() -> Void)?
     var onRelease: (() -> Void)?
 
+    private let identifier: UInt32
     private var hotKeyRef: EventHotKeyRef?
     private var handlerRef: EventHandlerRef?
+
+    /// Each instance needs its own identifier, because all of them receive every hot key event.
+    init(identifier: UInt32) {
+        self.identifier = identifier
+    }
 
     func register(keyCode: Int, modifiers: Int) -> Bool {
         unregister()
         guard installHandlerIfNeeded() else { return false }
-        let hotKeyID = EventHotKeyID(signature: Self.signature, id: Self.identifier)
+        let hotKeyID = EventHotKeyID(signature: Self.signature, id: identifier)
         let registerStatus = RegisterEventHotKey(
             UInt32(keyCode),
             UInt32(modifiers),
@@ -49,12 +54,24 @@ final class HotKey {
         return status == noErr
     }
 
-    fileprivate func handle(eventKind: UInt32) {
-        switch Int(eventKind) {
+    fileprivate func handle(_ event: EventRef) -> OSStatus {
+        var hotKeyID = EventHotKeyID()
+        let status = GetEventParameter(
+            event,
+            EventParamName(kEventParamDirectObject),
+            EventParamType(typeEventHotKeyID),
+            nil,
+            MemoryLayout<EventHotKeyID>.size,
+            nil,
+            &hotKeyID
+        )
+        guard status == noErr, hotKeyID.id == identifier else { return OSStatus(eventNotHandledErr) }
+        switch Int(GetEventKind(event)) {
         case kEventHotKeyPressed: onPress?()
         case kEventHotKeyReleased: onRelease?()
         default: break
         }
+        return noErr
     }
 }
 
@@ -65,6 +82,5 @@ private func hotKeyEventHandler(
 ) -> OSStatus {
     guard let event, let userData else { return OSStatus(eventNotHandledErr) }
     let hotKey = Unmanaged<HotKey>.fromOpaque(userData).takeUnretainedValue()
-    hotKey.handle(eventKind: GetEventKind(event))
-    return noErr
+    return hotKey.handle(event)
 }

@@ -6,7 +6,7 @@ import SwiftUI
 enum SettingsSnapshot {
     private static let settleSeconds = 0.6
     private static let tallHeight: CGFloat = 1100
-    private static let generalHeight: CGFloat = 900
+    private static let generalHeight: CGFloat = 1080
 
     static func render(to directory: String) {
         _ = NSApplication.shared
@@ -16,6 +16,12 @@ enum SettingsSnapshot {
         let manager = ModelManager.preview()
         let general = GeneralSettingsView(settings: settings)
         write(view: general, height: generalHeight, to: "\(directory)/general.png")
+        write(view: VocabularySettingsView(settings: settings), height: 640, to: "\(directory)/vocabulary.png")
+        let hud = HUDModel()
+        (0..<HUDModel.barCount).forEach { hud.push(level: 0.2 + 0.6 * abs(sin(Float($0) * 0.7))) }
+        hud.elapsedSeconds = 7
+        let hudView = RecordingHUDView(model: hud) {}
+        write(view: hudView.padding(24), width: RecordingHUDView.size.width + 48, height: 100, to: "\(directory)/hud.png")
         let models = ModelsSettingsView(modelManager: manager)
         write(view: models, height: tallHeight, to: "\(directory)/models.png")
         let toast = ToastView(title: L10n.toastCopied, message: AppLanguage.pick(

@@ -105,7 +105,10 @@ struct ModelRowView: View {
         case .downloadFailed(let message):
             failureView(message: message, retryTitle: L10n.retry) { manager.download(model) }
         case .loadFailed(let message):
-            failureView(message: message, retryTitle: L10n.retry) { Task { await manager.activate(model) } }
+            HStack(spacing: 8) {
+                failureView(message: message, retryTitle: L10n.retry) { Task { await manager.activate(model) } }
+                deleteButton
+            }
         case .installed:
             HStack(spacing: 8) {
                 Button(L10n.use) { Task { await manager.activate(model) } }

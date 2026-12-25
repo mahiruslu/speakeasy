@@ -18,6 +18,7 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN_DIR/$PRODUCT" "$APP/Contents/MacOS/$PRODUCT"
 cp "$PLIST" "$APP/Contents/Info.plist"
 cp "$ROOT/Resources/AppIcon.icns" "$APP/Contents/Resources/AppIcon.icns"
+cp -R "$ROOT"/Resources/*.lproj "$APP/Contents/Resources/"
 for bundle in "$BIN_DIR"/*.bundle(N); do
     cp -R "$bundle" "$APP/Contents/Resources/"
 done

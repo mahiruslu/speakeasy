@@ -14,11 +14,4 @@ public enum DictationLanguage: String, CaseIterable, Sendable {
         case .auto: return AppLanguage.pick("Otomatik algıla", "Auto-detect")
         }
     }
-
-    var whisperCode: String? {
-        switch self {
-        case .auto, .turkishEnglish: return nil
-        default: return rawValue
-        }
-    }
 }

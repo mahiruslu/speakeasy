@@ -8,7 +8,7 @@ func printUsage() -> Never {
       dictation-cli models
       dictation-cli download <varyant>
       dictation-cli delete <varyant>
-      dictation-cli transcribe <ses-dosyası> [tr|en|auto] [varyant]
+      dictation-cli transcribe <ses-dosyası> [tr-en|tr|en|auto] [varyant]
     """)
     exit(2)
 }
@@ -82,7 +82,7 @@ case "transcribe":
     print(String(format: "model hazır: %.1f sn", Date().timeIntervalSince(loadStarted)))
     let samples = try AudioProcessor.loadAudioAsFloatArray(fromPath: arguments[1])
     let transcribeStarted = Date()
-    let text = try await transcriber.transcribe(samples: samples, language: language)
+    let text = try await transcriber.transcribe(samples: samples, language: language, terms: Vocabulary.standard.terms)
     print(String(format: "çeviri: %.1f sn (%.1f sn ses)", Date().timeIntervalSince(transcribeStarted), Double(samples.count) / 16_000))
     print("[\(language.rawValue)] \(text)")
 

@@ -14,6 +14,11 @@ final class ShortcutRecorder: NSObject, NSWindowDelegate {
     private let messageLabel = NSTextField(labelWithString: "")
 
     func begin(current: Shortcut, onFinish: @escaping (Shortcut?) -> Void) {
+        if let panel {
+            NSApp.activate()
+            panel.makeKeyAndOrderFront(nil)
+            return
+        }
         self.onFinish = onFinish
         showPanel(current: current)
         monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in

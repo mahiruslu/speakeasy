@@ -2,6 +2,13 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+    <key>CFBundleDevelopmentRegion</key>
+    <string>en</string>
+    <key>CFBundleLocalizations</key>
+    <array>
+        <string>en</string>
+        <string>tr</string>
+    </array>
     <key>CFBundleName</key>
     <string>Speakeasy</string>
     <key>CFBundleDisplayName</key>
@@ -23,6 +30,6 @@
     <key>LSUIElement</key>
     <true/>
     <key>NSMicrophoneUsageDescription</key>
-    <string>Konuşmanızı yerel olarak yazıya çevirmek için mikrofon gerekir. Ses cihazdan dışarı gönderilmez.</string>
+    <string>The microphone is needed to turn your speech into text on this Mac. Audio never leaves your device.</string>
 </dict>
 </plist>

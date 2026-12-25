@@ -13,6 +13,8 @@ let package = Package(
             dependencies: [.product(name: "WhisperKit", package: "argmax-oss-swift")]
         ),
         .executableTarget(name: "Dictation", dependencies: ["DictationKit"]),
-        .executableTarget(name: "dictation-cli", dependencies: ["DictationKit"])
+        .executableTarget(name: "dictation-cli", dependencies: ["DictationKit"]),
+        .testTarget(name: "DictationKitTests", dependencies: ["DictationKit"]),
+        .testTarget(name: "DictationTests", dependencies: ["Dictation"])
     ]
 )

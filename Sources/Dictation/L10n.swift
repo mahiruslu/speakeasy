@@ -28,6 +28,8 @@ enum L10n {
     static var microphoneDenied: String { t("Mikrofon izni yok", "No microphone permission") }
     static var modelNotReady: String { t("Model henüz hazır değil", "Model is not ready yet") }
     static func recordingFailed(_ reason: String) -> String { t("Kayıt başlatılamadı: \(reason)", "Could not start recording: \(reason)") }
+    static var cancelled: String { t("İptal edildi", "Cancelled") }
+    static var cancelWithEscape: String { t("İptal (Esc)", "Cancel (Esc)") }
     static var listening: String { t("Dinleniyor", "Listening") }
     static var transcribing: String { t("Yazıya çevriliyor", "Transcribing") }
     static var noSpeech: String { t("Ses algılanmadı", "No speech detected") }
@@ -61,21 +63,31 @@ enum L10n {
     // MARK: Settings
     static var settingsWindowTitle: String { t("Speakeasy Ayarları", "Speakeasy Settings") }
     static var tabGeneral: String { t("Genel", "General") }
+    static var tabVocabulary: String { t("Sözlük", "Vocabulary") }
+    static var tabHistory: String { t("Geçmiş", "History") }
     static var tabModels: String { t("Modeller", "Models") }
 
     static var recordShortcut: String { t("Kayıt kısayolu", "Record shortcut") }
     static var sectionShortcut: String { t("Kısayol", "Shortcut") }
     static var change: String { t("Değiştir…", "Change…") }
     static var shortcutFooter: String {
-        t("Basılı tut, konuş, bırak. Kısa dokunursan kayıt açık kalır, bir daha basınca durur.",
-          "Hold, speak, release. A short tap keeps recording on until you press again.")
+        t("Basılı tut, konuş, bırak. Kısa dokunursan kayıt açık kalır, bir daha basınca durur. Esc iptal eder; kayıt 10 dakikada kendiliğinden durur.",
+          "Hold, speak, release. A short tap keeps recording on until you press again. Esc cancels; recording stops by itself after 10 minutes.")
     }
 
     static var sectionSpeechLanguage: String { t("Dil", "Language") }
     static var speechLanguagePicker: String { t("Konuşma dili", "Speech language") }
     static var speechLanguageHelp: String {
-        t("Türkçe seçiliyken İngilizce teknik terimler de tanınır. Otomatik algılama, aynı cümlede dil karışınca şaşabilir.",
-          "With Turkish selected, English technical terms are recognized too. Auto-detect can get confused when languages mix in one sentence.")
+        t("Türkçe cümlede İngilizce terim kullanıyorsan Türkçe veya Türkçe + English seç. Otomatik algılama, aynı cümlede dil karışınca şaşabilir.",
+          "If you use English terms in Turkish sentences, pick Turkish or Turkish + English. Auto-detect can get confused when languages mix in one sentence.")
+    }
+
+    static var microphoneSystemDefault: String { t("Sistem varsayılanı", "System default") }
+    static var microphoneDisconnected: String { t("Seçili mikrofon bağlı değil", "Selected microphone is not connected") }
+    static var voiceCommands: String { t("Sesli komutlar", "Voice commands") }
+    static var voiceCommandsHelp: String {
+        t("Sesli komutlar: “yeni satır”, “yeni paragraf”, “bunu sil” (son cümleyi siler). Önce ve sonra kısa bir duraklama bırak.",
+          "Voice commands: “new line”, “new paragraph”, “scratch that” (removes the last sentence). Pause briefly before and after.")
     }
 
     static var sectionAppearance: String { t("Görünüm", "Appearance") }
@@ -97,9 +109,10 @@ enum L10n {
 
     static var sectionPaste: String { t("Yapıştırma", "Pasting") }
     static var autoPasteToggle: String { t("Odaktaki alana doğrudan yapıştır", "Paste directly into the focused field") }
+    static var restoreClipboard: String { t("Yapıştırdıktan sonra panodaki eski içeriği geri koy", "Put the previous clipboard contents back after pasting") }
     static var pasteFooterGranted: String {
-        t("Metin imlecin olduğu yere yapıştırılır, pano da güncellenir. Kapatırsan sadece panoya kopyalanır.",
-          "The text is pasted at the cursor and the clipboard is updated too. If you turn it off, the text is only copied.")
+        t("Metin imlecin olduğu yere yapıştırılır. Kapatırsan sadece panoya kopyalanır.",
+          "The text is pasted at the cursor. If you turn it off, the text is only copied.")
     }
     static var pasteFooterMissing: String {
         t("Erişebilirlik izni verilene kadar metin sadece panoya kopyalanır; Cmd+V ile yapıştırırsın.",
@@ -115,6 +128,31 @@ enum L10n {
         t("Simge gizliyken kısayol çalışmaya devam eder. Ayarlara dönmek için Speakeasy'yi Finder veya Spotlight'tan yeniden aç.",
           "While the icon is hidden the shortcut keeps working. To get back to Settings, reopen Speakeasy from Finder or Spotlight.")
     }
+
+    // MARK: Vocabulary
+    static var sectionTerms: String { t("Terimler", "Terms") }
+    static func termsFooter(limit: Int) -> String {
+        t("Her satıra bir isim veya terim yaz. Türkçe konuşurken modele ipucu olarak verilir; ilk \(limit) terim kullanılır.",
+          "One name or term per line. They guide the model when you speak Turkish; the first \(limit) are used.")
+    }
+    static var sectionReplacements: String { t("Düzeltmeler", "Replacements") }
+    static var replacementsFooter: String {
+        t("Model bir kelimeyi hep yanlış yazıyorsa buradan düzelt. Tüm dillerde, tam kelime olarak uygulanır.",
+          "Fix words the model keeps getting wrong. Applied to whole words, in every language.")
+    }
+    static var heard: String { t("Yazılan", "Heard") }
+    static var written: String { t("Doğrusu", "Replace with") }
+    static var addReplacement: String { t("Düzeltme ekle", "Add replacement") }
+
+    // MARK: History
+    static var menuHistory: String { t("Son metinler", "Recent texts") }
+    static var historyToggle: String { t("Metin geçmişini tut", "Keep text history") }
+    static func historyFooter(limit: Int) -> String {
+        t("Son \(limit) metin yalnızca bu Mac'te saklanır.", "The last \(limit) texts are stored only on this Mac.")
+    }
+    static var historyEmpty: String { t("Henüz metin yok", "No texts yet") }
+    static var historyClear: String { t("Geçmişi temizle", "Clear history") }
+    static var copy: String { t("Kopyala", "Copy") }
 
     // MARK: Models
     static func activeModel(_ title: String) -> String { t("Aktif model: \(title)", "Active model: \(title)") }

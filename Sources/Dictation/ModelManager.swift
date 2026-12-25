@@ -22,7 +22,7 @@ final class ModelManager: ObservableObject {
     private static let activeDefaultsKey = "dictation.activeModel"
     private static let percentScale = 100.0
 
-    let transcriber = Transcriber()
+    let transcriber: any SpeechTranscribing
 
     @Published private(set) var installedVariants: Set<String> = []
     @Published private(set) var partialVariants: Set<String> = []
@@ -37,10 +37,19 @@ final class ModelManager: ObservableObject {
     var onReady: (() -> Void)?
     var onUnloaded: (() -> Void)?
 
+    private let storage: ModelStorage
+    private let defaults: UserDefaults
     private var downloadTasks: [String: Task<Void, Never>] = [:]
 
-    init() {
-        let stored = UserDefaults.standard.string(forKey: Self.activeDefaultsKey) ?? ""
+    init(
+        transcriber: any SpeechTranscribing = Transcriber(),
+        storage: ModelStorage = .live,
+        defaults: UserDefaults = .standard
+    ) {
+        self.transcriber = transcriber
+        self.storage = storage
+        self.defaults = defaults
+        let stored = defaults.string(forKey: Self.activeDefaultsKey) ?? ""
         activeVariant = ModelCatalog.model(for: stored)?.variant ?? ModelCatalog.defaultVariant
         refresh()
     }
@@ -71,26 +80,27 @@ final class ModelManager: ObservableObject {
         var installed = Set<String>()
         var partial = Set<String>()
         for model in ModelCatalog.models {
-            if ModelStore.isInstalled(model) {
+            if storage.isInstalled(model) {
                 installed.insert(model.variant)
-            } else if ModelStore.installedBytes(model) > 0 {
+            } else if storage.installedBytes(model) > 0 {
                 partial.insert(model.variant)
             }
         }
         installedVariants = installed
         partialVariants = partial
-        diskUsageBytes = ModelStore.totalBytesOnDisk()
+        diskUsageBytes = storage.totalBytesOnDisk()
     }
 
     func ensureActiveModelReady() async {
-        guard let model = ModelCatalog.model(for: activeVariant) else { return }
-        if !ModelStore.isInstalled(model) {
+        guard !isTranscriberReady else {
+            onReady?()
+            return
+        }
+        guard loadingVariant == nil, let model = ModelCatalog.model(for: activeVariant) else { return }
+        guard storage.isInstalled(model) else {
             onStatusText?(L10n.modelDownloading)
             await download(model).value
-            guard ModelStore.isInstalled(model) else {
-                onStatusText?(L10n.modelDownloadFailed)
-                return
-            }
+            return
         }
         await load(model)
     }
@@ -112,7 +122,7 @@ final class ModelManager: ObservableObject {
     }
 
     func activate(_ model: WhisperModel) async {
-        guard loadingVariant == nil, ModelStore.isInstalled(model) else { return }
+        guard loadingVariant == nil, storage.isInstalled(model) else { return }
         await load(model)
     }
 
@@ -128,14 +138,14 @@ final class ModelManager: ObservableObject {
         downloadTasks[model.variant]?.cancel()
         downloads[model.variant] = nil
         loadFailures[model.variant] = nil
-        try? ModelStore.delete(model)
+        try? storage.delete(model)
         refresh()
     }
 
     private func runDownload(_ model: WhisperModel) async {
         let variant = model.variant
         do {
-            try await ModelStore.download(model) { [weak self] fraction in
+            try await storage.download(model) { [weak self] fraction in
                 Task { @MainActor in self?.updateProgress(fraction, for: variant) }
             }
             downloads[variant] = nil
@@ -147,6 +157,17 @@ final class ModelManager: ObservableObject {
         }
         downloadTasks[variant] = nil
         refresh()
+        await loadIfNeeded(afterDownloading: model)
+    }
+
+    /// Loads a freshly downloaded model only if it is still the active one and nothing else is loaded or loading.
+    private func loadIfNeeded(afterDownloading model: WhisperModel) async {
+        guard model.variant == activeVariant, !isTranscriberReady, loadingVariant == nil else { return }
+        guard storage.isInstalled(model) else {
+            onStatusText?(L10n.modelDownloadFailed)
+            return
+        }
+        await load(model)
     }
 
     private func updateProgress(_ fraction: Double, for variant: String) {
@@ -163,7 +184,7 @@ final class ModelManager: ObservableObject {
         do {
             try await transcriber.load(model: model)
             activeVariant = model.variant
-            UserDefaults.standard.set(model.variant, forKey: Self.activeDefaultsKey)
+            defaults.set(model.variant, forKey: Self.activeDefaultsKey)
             isTranscriberReady = true
             onStatusText?(L10n.ready)
             onReady?()

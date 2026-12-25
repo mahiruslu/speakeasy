@@ -37,7 +37,7 @@ struct ToastView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
-            closeButton
+            CloseButton(help: L10n.toastClose) { onClose?() }
         }
         .padding(ToastMetrics.padding)
         .frame(width: ToastMetrics.width, alignment: .leading)
@@ -45,11 +45,14 @@ struct ToastView: View {
         .overlay(shape.strokeBorder(Color.white.opacity(0.14), lineWidth: 1))
         .environment(\.colorScheme, .dark)
     }
+}
 
-    private var closeButton: some View {
-        Button {
-            onClose?()
-        } label: {
+struct CloseButton: View {
+    let help: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
             Image(systemName: "xmark")
                 .font(.system(size: 10, weight: .bold))
                 .foregroundStyle(.white.opacity(0.75))
@@ -58,6 +61,7 @@ struct ToastView: View {
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
-        .help(L10n.toastClose)
+        .help(help)
+        .accessibilityLabel(help)
     }
 }
