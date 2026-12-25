@@ -28,6 +28,7 @@ cask "speakeasy" do
     strategy :github_latest
   end
 
+  depends_on arch: :arm64
   depends_on macos: :sonoma
 
   app "Speakeasy.app"
@@ -35,7 +36,7 @@ cask "speakeasy" do
   uninstall quit: "io.github.mahiruslu.speakeasy"
 
   zap trash: [
-    "~/Library/Application Support/Speakeasy",
+    "~/Library/Application Support/Dictation",
     "~/Library/Caches/io.github.mahiruslu.speakeasy",
     "~/Library/Preferences/io.github.mahiruslu.speakeasy.plist",
   ]

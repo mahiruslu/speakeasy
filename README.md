@@ -67,7 +67,7 @@ To enable direct paste, open **Settings → General → Permissions** (**Ayarlar
 
 ## Install
 
-Requirements: macOS 14+ (Apple Silicon recommended).
+Requirements: an Apple Silicon Mac with macOS 14+.
 
 ### Homebrew
 
