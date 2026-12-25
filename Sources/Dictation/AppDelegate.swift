@@ -16,6 +16,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let menu = NSMenu()
     private var languageMenu = NSMenu()
     private var shortcut = ShortcutStore.load()
+    private var failedShortcut: Shortcut?
     private var languageObserver: AnyCancellable?
     private var interfaceLanguageObserver: AnyCancellable?
     private var iconVisibilityObserver: AnyCancellable?
@@ -49,6 +50,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         Task { await controller.start() }
     }
 
+    func applicationDidBecomeActive(_ notification: Notification) {
+        Task { await controller.retryMicrophoneAccess() }
+    }
+
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         settingsWindow.show()
         return false
@@ -58,17 +63,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func activate(_ newShortcut: Shortcut) -> Bool {
         let isRegistered = hotKey.register(keyCode: newShortcut.keyCode, modifiers: newShortcut.modifiers)
         guard isRegistered else {
+            failedShortcut = newShortcut
             statusLine.title = L10n.shortcutRegistrationFailed(newShortcut.displayString)
+            shortcutHint.title = hintTitle
             return false
         }
+        failedShortcut = nil
         shortcut = newShortcut
-        shortcutHint.title = hintTitle(for: newShortcut)
+        shortcutHint.title = hintTitle
         settings.updateShortcut(newShortcut)
         return true
     }
 
-    private func hintTitle(for shortcut: Shortcut) -> String {
-        L10n.shortcutHint(shortcut.displayString)
+    /// Model status messages replace the status line, so a failed registration stays visible here.
+    private var hintTitle: String {
+        if let failedShortcut { return L10n.shortcutRegistrationFailed(failedShortcut.displayString) }
+        return L10n.shortcutHint(shortcut.displayString)
     }
 
     private func buildMenu() {
@@ -79,7 +89,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(.separator())
 
         shortcutHint.isEnabled = false
-        shortcutHint.title = hintTitle(for: shortcut)
+        shortcutHint.title = hintTitle
         menu.addItem(shortcutHint)
 
         let languageItem = NSMenuItem(title: L10n.menuLanguage, action: nil, keyEquivalent: "")

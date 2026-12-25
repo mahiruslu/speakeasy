@@ -3,6 +3,9 @@ import WhisperKit
 
 public enum ModelStore {
     private static let completeRatio = 0.97
+    private static let requiredFiles = ["config.json"] + ["MelSpectrogram", "AudioEncoder", "TextDecoder"].flatMap {
+        ["\($0).mlmodelc/coremldata.bin", "\($0).mlmodelc/weights/weight.bin"]
+    }
 
     public static var repositoryDirectory: URL {
         AppPaths.modelsDirectory
@@ -20,7 +23,13 @@ public enum ModelStore {
     }
 
     public static func isInstalled(_ model: WhisperModel) -> Bool {
-        Double(installedBytes(model)) >= Double(model.sizeBytes) * completeRatio
+        hasRequiredFiles(in: folder(for: model))
+            && Double(installedBytes(model)) >= Double(model.sizeBytes) * completeRatio
+    }
+
+    /// The size check alone would accept a folder that lacks one of the small files.
+    static func hasRequiredFiles(in folder: URL) -> Bool {
+        requiredFiles.allSatisfy { FileManager.default.fileExists(atPath: folder.appendingPathComponent($0).path) }
     }
 
     public static func totalBytesOnDisk() -> Int64 {

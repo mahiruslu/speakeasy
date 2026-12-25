@@ -24,11 +24,19 @@ final class DictationController {
 
     private let settings: SettingsStore
     private let modelManager: ModelManager
-    private let recorder = AudioRecorder()
+    private let recorder: any AudioRecording
+    private let requestMicrophoneAccess: () async -> Bool
     private let toast = ToastPresenter()
     private var pressDate: Date?
 
-    init(settings: SettingsStore, modelManager: ModelManager) {
+    init(
+        settings: SettingsStore,
+        modelManager: ModelManager,
+        recorder: any AudioRecording = AudioRecorder(),
+        requestMicrophoneAccess: @escaping () async -> Bool = AudioRecorder.requestMicrophoneAccess
+    ) {
+        self.recorder = recorder
+        self.requestMicrophoneAccess = requestMicrophoneAccess
         self.settings = settings
         self.modelManager = modelManager
         modelManager.onStatusText = { [weak self] text in self?.onStatusText?(text) }
@@ -37,11 +45,19 @@ final class DictationController {
     }
 
     func start() async {
-        guard await AudioRecorder.requestMicrophoneAccess() else {
+        guard await requestMicrophoneAccess() else {
             state = .microphoneDenied
             onStatusText?(L10n.microphoneDenied)
             return
         }
+        await modelManager.ensureActiveModelReady()
+    }
+
+    /// Picks up a microphone permission that was granted after launch.
+    func retryMicrophoneAccess() async {
+        guard state == .microphoneDenied, await requestMicrophoneAccess() else { return }
+        guard state == .microphoneDenied else { return }
+        state = .loading
         await modelManager.ensureActiveModelReady()
     }
 
@@ -50,7 +66,8 @@ final class DictationController {
         case .idle: beginRecording()
         case .recording: finishRecording()
         case .loading: onStatusText?(L10n.modelNotReady)
-        case .transcribing, .microphoneDenied: break
+        case .microphoneDenied: Task { await handlePressWithoutMicrophone() }
+        case .transcribing: break
         }
     }
 
@@ -75,6 +92,18 @@ final class DictationController {
     private func handleModelUnloaded() {
         guard state == .idle else { return }
         state = .loading
+    }
+
+    private func handlePressWithoutMicrophone() async {
+        await retryMicrophoneAccess()
+        guard state == .microphoneDenied else { return }
+        onStatusText?(L10n.microphoneDenied)
+        NSSound(named: "Basso")?.play()
+    }
+
+    /// The active model may have been deleted while recording or transcribing.
+    private func finishTranscription() {
+        state = modelManager.isTranscriberReady ? .idle : .loading
     }
 
     private func beginRecording() {
@@ -103,11 +132,11 @@ final class DictationController {
     }
 
     private func transcribe(samples: [Float], language: DictationLanguage) async {
+        defer { finishTranscription() }
         do {
             let text = try await modelManager.transcriber.transcribe(samples: samples, language: language)
             guard !text.isEmpty else {
                 onStatusText?(L10n.noSpeech)
-                state = .idle
                 return
             }
             lastText = text
@@ -126,7 +155,6 @@ final class DictationController {
             onStatusText?(L10n.error(error.localizedDescription))
             NSSound(named: "Basso")?.play()
         }
-        state = .idle
     }
 
     private func writeToPasteboard(_ text: String) {

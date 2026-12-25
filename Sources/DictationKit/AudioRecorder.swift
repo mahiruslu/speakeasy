@@ -1,12 +1,22 @@
 import AVFoundation
 import Foundation
 
+public enum AudioRecorderError: Error, LocalizedError {
+    case noInputDevice
+
+    public var errorDescription: String? {
+        switch self {
+        case .noInputDevice: return AppLanguage.pick("Mikrofon bulunamadı", "No microphone found")
+        }
+    }
+}
+
 public final class AudioRecorder {
     public static let sampleRate: Double = 16_000
     private static let tapBufferSize: AVAudioFrameCount = 4_096
     private static let conversionHeadroom: AVAudioFrameCount = 1_024
 
-    private let engine = AVAudioEngine()
+    private var engine = AVAudioEngine()
     private let targetFormat = AVAudioFormat(
         commonFormat: .pcmFormatFloat32,
         sampleRate: AudioRecorder.sampleRate,
@@ -31,25 +41,47 @@ public final class AudioRecorder {
         lock.lock()
         samples = []
         lock.unlock()
+        converter = nil
+        // A reused engine can keep reporting the format of a device that is no longer selected.
+        engine = AVAudioEngine()
         let input = engine.inputNode
-        let inputFormat = input.outputFormat(forBus: 0)
-        converter = AVAudioConverter(from: inputFormat, to: targetFormat)
-        input.installTap(onBus: 0, bufferSize: Self.tapBufferSize, format: inputFormat) { [weak self] buffer, _ in
+        let format = input.outputFormat(forBus: 0)
+        guard Self.isUsable(sampleRate: format.sampleRate, channelCount: format.channelCount) else {
+            throw AudioRecorderError.noInputDevice
+        }
+        input.installTap(onBus: 0, bufferSize: Self.tapBufferSize, format: nil) { [weak self] buffer, _ in
             self?.append(buffer)
         }
         engine.prepare()
-        try engine.start()
+        do {
+            try engine.start()
+        } catch {
+            // Installing a second tap on the same bus raises an exception Swift cannot catch.
+            input.removeTap(onBus: 0)
+            throw error
+        }
     }
 
     public func stop() -> [Float] {
         engine.inputNode.removeTap(onBus: 0)
         engine.stop()
+        return recordedSamples
+    }
+
+    var recordedSamples: [Float] {
         lock.lock()
         defer { lock.unlock() }
         return samples
     }
 
-    private func append(_ buffer: AVAudioPCMBuffer) {
+    static func isUsable(sampleRate: Double, channelCount: AVAudioChannelCount) -> Bool {
+        sampleRate > 0 && channelCount > 0
+    }
+
+    func append(_ buffer: AVAudioPCMBuffer) {
+        if converter?.inputFormat != buffer.format {
+            converter = AVAudioConverter(from: buffer.format, to: targetFormat)
+        }
         guard let converter else { return }
         let ratio = targetFormat.sampleRate / buffer.format.sampleRate
         let capacity = AVAudioFrameCount(Double(buffer.frameLength) * ratio) + Self.conversionHeadroom
