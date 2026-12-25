@@ -17,6 +17,13 @@ final class AudioRecorderTests: XCTestCase {
         XCTAssertEqual(Double(recorder.recordedSamples.count), AudioRecorder.sampleRate, accuracy: 800)
     }
 
+    func testLevelFollowsLoudness() {
+        XCTAssertEqual(AudioRecorder.level(of: []), 0)
+        XCTAssertEqual(AudioRecorder.level(of: [0, 0]), 0)
+        XCTAssertEqual(AudioRecorder.level(of: [1, -1]), 1)
+        XCTAssertEqual(AudioRecorder.level(of: [0.05, -0.05]), 0.48, accuracy: 0.01)
+    }
+
     private func makeBuffer(sampleRate: Double, seconds: Double) throws -> AVAudioPCMBuffer {
         let format = try XCTUnwrap(AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 1))
         let frames = AVAudioFrameCount(sampleRate * seconds)

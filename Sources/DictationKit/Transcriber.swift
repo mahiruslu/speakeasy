@@ -44,20 +44,27 @@ public actor Transcriber {
 
     private static let englishPreferenceMargin: Float = 0.02
 
-    public func transcribe(samples: [Float], language: DictationLanguage) async throws -> String {
+    /// `terms` are words the user expects, used to steer spelling in Turkish speech.
+    public func transcribe(samples: [Float], language: DictationLanguage, terms: [String] = []) async throws -> String {
         guard Self.hasSpeech(samples) else { return "" }
-        guard language == .turkishEnglish else {
-            return try await decode(samples: samples, languageCode: language.whisperCode).text
+        let languageCode: String
+        switch language {
+        case .turkish, .english: languageCode = language.rawValue
+        case .auto: languageCode = try await detectedLanguageCode(samples: samples)
+        case .turkishEnglish:
+            guard try await detectedLanguageCode(samples: samples) == "en" else {
+                languageCode = "tr"
+                break
+            }
+            // Mixed speech is often detected as English, so let both languages compete, without a prompt bias.
+            let turkish = try await decode(samples: samples, languageCode: "tr", isDeterministic: true)
+            let english = try await decode(samples: samples, languageCode: "en", isDeterministic: true)
+            let isEnglishClearlyBetter = english.avgLogprob > turkish.avgLogprob + Self.englishPreferenceMargin
+            if !english.text.isEmpty, turkish.text.isEmpty || isEnglishClearlyBetter { return english.text }
+            languageCode = "tr"
         }
-        guard try await detectedLanguageCode(samples: samples) == "en" else {
-            return try await decode(samples: samples, languageCode: "tr").text
-        }
-        let turkish = try await decode(samples: samples, languageCode: "tr", isDeterministic: true)
-        let english = try await decode(samples: samples, languageCode: "en", isDeterministic: true)
-        guard !english.text.isEmpty else { return turkish.text }
-        guard !turkish.text.isEmpty else { return english.text }
-        let isEnglishClearlyBetter = english.avgLogprob > turkish.avgLogprob + Self.englishPreferenceMargin
-        return isEnglishClearlyBetter ? english.text : turkish.text
+        let prompt = DecodingPrompt.text(languageCode: languageCode, terms: terms)
+        return try await decode(samples: samples, languageCode: languageCode, prompt: prompt).text
     }
 
     private func detectedLanguageCode(samples: [Float]) async throws -> String {
@@ -69,16 +76,19 @@ public actor Transcriber {
         try await decode(samples: samples, languageCode: languageCode, isDeterministic: true)
     }
 
-    private func decode(samples: [Float], languageCode: String?, isDeterministic: Bool = false) async throws -> (text: String, avgLogprob: Float) {
+    private func decode(samples: [Float], languageCode: String, prompt: String? = nil, isDeterministic: Bool = false) async throws -> (text: String, avgLogprob: Float) {
         guard let pipeline else { throw TranscriberError.notLoaded }
         let options = DecodingOptions(
             task: .transcribe,
             language: languageCode,
             temperature: 0,
             temperatureFallbackCount: isDeterministic ? 0 : 5,
-            detectLanguage: languageCode == nil,
+            detectLanguage: false,
             skipSpecialTokens: true,
             withoutTimestamps: true,
+            // The default skips the last second of audio, which loses short recordings such as "evet" entirely.
+            windowClipTime: 0,
+            promptTokens: prompt.flatMap { pipeline.tokenizer?.encode(text: " " + $0) },
             chunkingStrategy: .vad
         )
         let results = try await pipeline.transcribe(audioArray: samples, decodeOptions: options)

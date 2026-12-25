@@ -37,20 +37,20 @@ public enum ModelCatalog {
         ),
         WhisperModel(
             variant: "large-v3-v20240930_626MB",
-            title: LocalizedText(tr: "Large v3 (sıkıştırılmış)", en: "Large v3 (compressed)"),
+            title: LocalizedText(tr: "Large v3 Turbo (sıkıştırılmış, temel derleme)", en: "Large v3 Turbo (compressed, basic build)"),
             summary: LocalizedText(
-                tr: "Turbo'dan yavaş, genellikle daha doğru. Uzun ve zor cümleler için.",
-                en: "Slower than Turbo, usually more accurate. For long and difficult sentences."
+                tr: "Önerilen modelle aynı Whisper Turbo ağı, hız için optimize edilmemiş derleme.",
+                en: "The same Whisper Turbo network as the recommended model, in a build that is not optimized for speed."
             ),
             sizeBytes: 626_718_238,
             isRecommended: false
         ),
         WhisperModel(
             variant: "large-v3-v20240930",
-            title: LocalizedText(tr: "Large v3 (tam)", en: "Large v3 (full)"),
+            title: LocalizedText(tr: "Large v3 Turbo (tam, temel derleme)", en: "Large v3 Turbo (full, basic build)"),
             summary: LocalizedText(
-                tr: "En yüksek doğruluk hedefi, en yavaşı. Güçlü Mac ve bol disk için.",
-                en: "Aims for the highest accuracy, and is the slowest. For powerful Macs with plenty of disk space."
+                tr: "Sıkıştırılmamış Turbo'nun hız için optimize edilmemiş derlemesi. Üstteki tam sürümü tercih et.",
+                en: "The uncompressed Turbo in a build that is not optimized for speed. Prefer the full version above."
             ),
             sizeBytes: 1_619_531_263,
             isRecommended: false

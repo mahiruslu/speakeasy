@@ -3,6 +3,8 @@ import SwiftUI
 
 enum SettingsTab: Hashable {
     case general
+    case vocabulary
+    case history
     case models
 }
 
@@ -23,11 +25,13 @@ enum SettingsMetrics {
 struct SettingsView: View {
     @ObservedObject var settings: SettingsStore
     @ObservedObject var modelManager: ModelManager
+    @ObservedObject var history: HistoryStore
     @State private var tab: SettingsTab
 
-    init(settings: SettingsStore, modelManager: ModelManager, initialTab: SettingsTab = .general) {
+    init(settings: SettingsStore, modelManager: ModelManager, history: HistoryStore, initialTab: SettingsTab = .general) {
         self.settings = settings
         self.modelManager = modelManager
+        self.history = history
         _tab = State(initialValue: initialTab)
     }
 
@@ -36,6 +40,12 @@ struct SettingsView: View {
             GeneralSettingsView(settings: settings)
                 .tabItem { Label(L10n.tabGeneral, systemImage: "gearshape") }
                 .tag(SettingsTab.general)
+            VocabularySettingsView(settings: settings)
+                .tabItem { Label(L10n.tabVocabulary, systemImage: "character.book.closed") }
+                .tag(SettingsTab.vocabulary)
+            HistorySettingsView(history: history)
+                .tabItem { Label(L10n.tabHistory, systemImage: "clock") }
+                .tag(SettingsTab.history)
             ModelsSettingsView(modelManager: modelManager)
                 .tabItem { Label(L10n.tabModels, systemImage: "cpu") }
                 .tag(SettingsTab.models)
@@ -98,10 +108,20 @@ struct GeneralSettingsView: View {
                     Text(language.menuTitle).tag(language)
                 }
             }
+            Picker(L10n.microphone, selection: $settings.microphoneUID) {
+                Text(L10n.microphoneSystemDefault).tag(String?.none)
+                ForEach(settings.microphones) { device in
+                    Text(device.name).tag(String?.some(device.id))
+                }
+                if let uid = settings.microphoneUID, !settings.microphones.contains(where: { $0.id == uid }) {
+                    Text(L10n.microphoneDisconnected).tag(String?.some(uid))
+                }
+            }
+            Toggle(L10n.voiceCommands, isOn: $settings.areVoiceCommandsEnabled)
         } header: {
             Text(L10n.sectionSpeechLanguage)
         } footer: {
-            SectionFooter(text: L10n.speechLanguageHelp)
+            SectionFooter(text: L10n.speechLanguageHelp + "\n" + L10n.voiceCommandsHelp)
         }
     }
 
@@ -155,6 +175,8 @@ struct GeneralSettingsView: View {
                 set: { settings.isAutoPasteEnabled = $0 }
             ))
             .disabled(!settings.isAccessibilityGranted)
+            Toggle(L10n.restoreClipboard, isOn: $settings.isClipboardRestoreEnabled)
+                .disabled(!settings.shouldAutoPaste)
         } header: {
             Text(L10n.sectionPaste)
         } footer: {

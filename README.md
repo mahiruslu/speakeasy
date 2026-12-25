@@ -33,7 +33,7 @@ Speakeasy listens while you hold a shortcut, transcribes with [WhisperKit](https
 | | Default | With Accessibility (optional) |
 | --- | --- | --- |
 | Permissions | Microphone only | Microphone + Accessibility |
-| Result | Copied to clipboard | Copied **and** pasted where your cursor is |
+| Result | Copied to clipboard | Pasted where your cursor is; the previous clipboard contents are put back (optional) |
 | You press | `⌘ V` | Nothing |
 | Good for | Locked-down corporate Macs | Everyday use |
 
@@ -47,7 +47,11 @@ To enable direct paste, open **Settings → General → Permissions** (**Ayarlar
 - Turkish, English, or automatic Turkish + English per recording; English technical terms inside Turkish speech are preserved
 - Model manager: download, select and delete Whisper models from the settings window
 - A translucent toast at the bottom of the screen shows what was transcribed; dismiss it early with the ✕ button
-- "Copy last text again" from the menu bar
+- A small recording indicator with sound level and elapsed time; press `Esc` to cancel. Recording stops by itself after 10 minutes
+- Vocabulary: list your own names and terms to guide the model, and add replacements for words it keeps getting wrong
+- Voice commands: "new line", "new paragraph", "scratch that" (also "yeni satır", "yeni paragraf", "bunu sil"), said with a short pause before and after
+- History: the last 50 texts, stored only on your Mac; copy them again from the menu bar, clear them or turn history off
+- Microphone selection
 - Optional launch at login
 - Optional menu bar icon: hide it from **Settings → General → App** (**Ayarlar → Genel → Uygulama**); reopen Speakeasy from Finder or Spotlight to get back to the settings
 - Interface in Turkish or English, switched instantly in **Settings → General → Appearance** (defaults to your system language)

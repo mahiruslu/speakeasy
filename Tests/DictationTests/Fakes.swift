@@ -1,4 +1,5 @@
 @testable import Dictation
+import AppKit
 import DictationKit
 import Foundation
 
@@ -27,6 +28,8 @@ final class FakeTranscriber: SpeechTranscribing {
     private(set) var loadedVariants: [String] = []
     var loadGates: [String: Gate] = [:]
     let transcribeGate = Gate()
+    var text = ""
+    private(set) var receivedTerms: [String] = []
 
     func load(model: WhisperModel) async throws {
         loadedVariants.append(model.variant)
@@ -35,9 +38,10 @@ final class FakeTranscriber: SpeechTranscribing {
 
     func unload() async {}
 
-    func transcribe(samples: [Float], language: DictationLanguage) async throws -> String {
+    func transcribe(samples: [Float], language: DictationLanguage, terms: [String]) async throws -> String {
+        receivedTerms = terms
         await transcribeGate.wait()
-        return ""
+        return text
     }
 }
 
@@ -65,8 +69,14 @@ final class FakeDisk {
 }
 
 final class FakeRecorder: AudioRecording {
-    func start() throws {}
-    func stop() -> [Float] { [] }
+    private(set) var deviceUID: String?
+    private(set) var stopCount = 0
+    let level: Float = 0
+    func start(deviceUID: String?) throws { self.deviceUID = deviceUID }
+    func stop() -> [Float] {
+        stopCount += 1
+        return []
+    }
 }
 
 @MainActor
@@ -74,13 +84,14 @@ struct Fixture {
     let transcriber = FakeTranscriber()
     let disk = FakeDisk()
     let manager: ModelManager
+    let defaults: UserDefaults
     let defaultModel = ModelCatalog.model(for: ModelCatalog.defaultVariant)!
     let tiny = ModelCatalog.model(for: "tiny")!
 
     init(installed: Set<String> = []) {
         disk.installed = installed
         let suite = "speakeasy.tests"
-        let defaults = UserDefaults(suiteName: suite)!
+        defaults = UserDefaults(suiteName: suite)!
         defaults.removePersistentDomain(forName: suite)
         manager = ModelManager(transcriber: transcriber, storage: disk.storage, defaults: defaults)
     }

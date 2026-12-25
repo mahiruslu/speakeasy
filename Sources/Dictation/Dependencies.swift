@@ -4,13 +4,14 @@ import Foundation
 protocol SpeechTranscribing: Sendable {
     func load(model: WhisperModel) async throws
     func unload() async
-    func transcribe(samples: [Float], language: DictationLanguage) async throws -> String
+    func transcribe(samples: [Float], language: DictationLanguage, terms: [String]) async throws -> String
 }
 
 extension Transcriber: SpeechTranscribing {}
 
 protocol AudioRecording {
-    func start() throws
+    var level: Float { get }
+    func start(deviceUID: String?) throws
     func stop() -> [Float]
 }
 
